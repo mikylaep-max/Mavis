@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mavis: Art Field</title>
+<style>
+:root{--bg:#eef3ee;--ink:#23302a;--soft:#4d5d54;--chip:#ffffff;--line:#cfdcd2;--go:#2c7a2f;--goink:#ffffff;--sun:#ffd23f;--sunink:#2a2200;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17201b;--ink:#eef3ee;--soft:#a9b8ae;--chip:#223028;--line:#34463b;--go:#5fbf63;--goink:#0f1a12}}
+:root[data-theme="dark"]{--bg:#17201b;--ink:#eef3ee;--soft:#a9b8ae;--chip:#223028;--line:#34463b;--go:#5fbf63;--goink:#0f1a12}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Century Gothic","Avenir Next","Trebuchet MS",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--soft);font-size:1rem}
+#scene{display:block;margin-bottom:14px;width:100%;height:auto;border-radius:18px;border:2px solid var(--line)}
+.stats{display:flex;gap:10px;margin:14px 0}
+.chip{flex:1;background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:1rem}
+.chip b{display:block;font-size:1.6rem;line-height:1.2}
+#status{min-height:3em;margin:0 0 14px;font-size:1.05rem}
+button{font:inherit;font-size:1.1rem;width:100%;min-height:56px;border:0;border-radius:16px;padding:12px 16px;margin-bottom:12px;cursor:pointer;font-weight:700}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#art{background:var(--go);color:var(--goink)}
+#paid{background:var(--sun);color:var(--sunink)}
+#reset{background:transparent;color:var(--soft);font-weight:400;min-height:44px;font-size:1rem;text-decoration:underline}
+.note{color:var(--soft);font-size:.95rem;margin:-4px 0 14px}
+.dz{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out var(--delay) infinite alternate}
+.dz.pop{animation:sway 4s ease-in-out var(--delay) infinite alternate,grow .8s cubic-bezier(.3,1.5,.5,1)}
+@keyframes sway{from{transform:rotate(calc(var(--lean) * -1))}to{transform:rotate(var(--lean))}}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+#sun{transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+#halo{transform-box:fill-box;transform-origin:center}
+#halo.flash{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:.5;transform:scale(1)}35%{opacity:1;transform:scale(1.25)}100%{opacity:.8;transform:scale(1)}}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.3s ease-out both;animation-delay:var(--d)}
+@keyframes twinkle{0%{transform:scale(0) rotate(0);opacity:0}30%{transform:scale(1.2) rotate(40deg);opacity:1}100%{transform:scale(0) rotate(90deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dz,.dz.pop,.spark,#halo.flash{animation:none!important}#sun{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Art field</h1>
+<p class="sub">Every finished artwork grows a daisy. Every art payment brightens the sun.</p>
+
+<svg id="scene" viewBox="0 0 360 420" role="img" aria-label="A field of daisies under a blue sky with a small sun">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb9ee"/><stop offset="1" stop-color="#bfe3fa"/></linearGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93d26c"/><stop offset="1" stop-color="#4c9a3b"/></linearGradient>
+<radialGradient id="halogrd"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="360" height="170" fill="url(#sky)"/>
+<rect y="170" width="360" height="250" fill="url(#grass)"/>
+<g id="flowers"></g>
+<g transform="translate(284 62)">
+<g id="sun">
+<circle id="halo" r="64" fill="url(#halogrd)"/>
+<g id="layers"></g>
+</g>
+<g id="sparks"></g>
+</g>
+</svg>
+
+<button id="art" type="button">🌼 I finished a work of art</button>
+<button id="paid" type="button">☀️ Art payment received</button>
+<p class="note">In Mavis, the payment button will sit in your Money section.</p>
+<div class="stats">
+<div class="chip">Daisies<b id="nd">0</b></div>
+<div class="chip">Art payments<b id="np">0</b></div>
+</div>
+<p id="status" aria-live="polite"></p>
+<button id="reset" type="button">Start the field again</button>
+</main>
+
+<script>
+(function(){
+var NS="http://www.w3.org/2000/svg",KEY="mavis-art-field-v1",R=33,FULL=6;
+var st={daisies:[],paid:0};
+try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.daisies)){st=s}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function $(id){return document.getElementById(id)}
+
+function pick(){
+  var best=null,bd=-1;
+  for(var t=0;t<8;t++){
+    var x=18+Math.random()*324,y=208+Math.random()*196,m=1e9;
+    st.daisies.forEach(function(d){m=Math.min(m,Math.hypot(d.x-x,(d.y-y)*1.6))});
+    if(m>bd){bd=m;best={x:x,y:y}}
+  }
+  var y=best.y;
+  return {x:best.x,y:y,s:.5+(y-208)/196*.55,p:9+Math.floor(Math.random()*4),
+    l:(1.5+Math.random()*2.5)*(Math.random()<.5?-1:1),c:Math.random()*8-4,dl:-Math.random()*4};
+}
+function daisyEl(d,fresh){
+  var g=document.createElementNS(NS,"g"),pet="";
+  g.setAttribute("transform","translate("+d.x.toFixed(1)+" "+d.y.toFixed(1)+") scale("+d.s.toFixed(2)+")");
+  for(var i=0;i<d.p;i++){pet+='<ellipse cx="0" cy="-8" rx="3.4" ry="7.5" transform="rotate('+(i*360/d.p).toFixed(1)+')" fill="#fff" stroke="#dcd8c8" stroke-width=".5"/>'}
+  g.innerHTML='<g class="dz'+(fresh?' pop':'')+'" style="--lean:'+d.l.toFixed(1)+'deg;--delay:'+d.dl.toFixed(2)+'s">'+
+    '<path d="M0 0 Q'+d.c.toFixed(1)+' -22 0 -44" fill="none" stroke="#2f7a2b" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<ellipse cx="6" cy="-13" rx="6" ry="2.6" transform="rotate(-30 6 -13)" fill="#3c8f36"/>'+
+    '<ellipse cx="-6" cy="-21" rx="6" ry="2.6" transform="rotate(30 -6 -21)" fill="#3c8f36"/>'+
+    '<g transform="translate(0 -44)">'+pet+'<circle r="4.3" fill="#f7c600"/></g></g>';
+  return g;
+}
+function renderFlowers(fresh){
+  var f=$("flowers");f.innerHTML="";
+  st.daisies.slice().sort(function(a,b){return a.y-b.y}).forEach(function(d){f.appendChild(daisyEl(d,d===fresh))});
+}
+
+function layerColour(i){
+  var h=Math.max(20,52-4*(i-1)),l=Math.max(50,66-2*(i-1));
+  return "hsl("+h+",100%,"+l+"%)";
+}
+function renderSun(){
+  var stage=Math.min(st.paid,FULL),m=Math.max(0,st.paid-FULL),L=$("layers");
+  L.innerHTML='<circle r="'+R+'" fill="#fff3a8"/>';
+  var BANDS=["#ffd21f","#ffb15c","#ff8a1f","#ff6b5e","#e32619","#e8537a","#c4122f"];
+  for(var b=0;b<BANDS.length;b++){
+    var k=Math.max(0,Math.min(6,st.paid-FULL*(b+1)));
+    if(k<1)break;
+    var c=document.createElementNS(NS,"circle");
+    c.setAttribute("r",(R*k/6).toFixed(2));
+    c.setAttribute("fill",BANDS[b]);
+    L.appendChild(c);
+  }
+  $("sun").style.transform="scale("+((9+stage*4)/R).toFixed(3)+")";
+}
+function sparkle(){
+  var stage=Math.min(st.paid,FULL),r=9+stage*4,sp=$("sparks");sp.innerHTML="";
+  for(var i=0;i<9;i++){
+    var a=Math.random()*Math.PI*2,d=r+8+Math.random()*24,sz=.7+Math.random()*.8;
+    var g=document.createElementNS(NS,"g");
+    g.setAttribute("transform","translate("+(Math.cos(a)*d).toFixed(1)+" "+(Math.sin(a)*d).toFixed(1)+") scale("+sz.toFixed(2)+")");
+    g.innerHTML='<path class="spark" style="--d:'+(Math.random()*.5).toFixed(2)+'s" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill="#fffbd0" stroke="#f0bd00" stroke-width=".6"/>';
+    sp.appendChild(g);
+  }
+  var h=$("halo");h.classList.remove("flash");void h.getBoundingClientRect();h.classList.add("flash");
+  setTimeout(function(){sp.innerHTML=""},1700);
+}
+function text(){
+  $("nd").textContent=st.daisies.length;$("np").textContent=st.paid;
+  var m=st.paid-FULL,msg;
+  if(st.paid===0&&st.daisies.length===0)msg="The field is waiting for its first daisy.";
+  else if(st.paid<FULL)msg="The sun is "+(FULL-st.paid)+" art payment"+(FULL-st.paid===1?"":"s")+" away from full size.";
+  else if(st.paid===FULL)msg="The sun is full size. The next payment starts the stronger yellow.";
+  else if(st.paid<49){var bi=Math.floor((st.paid-1)/FULL),nm=["","Stronger yellow","Light orange","Stronger orange","Light red","Stronger red","Light crimson","Crimson"];msg=nm[bi]+" is spreading from the centre: "+((st.paid-1)%FULL+1)+" of 6.";}
+  else msg="The sun is fully crimson. The whole colour wheel is complete.";
+  $("status").textContent=msg;
+}
+
+$("art").onclick=function(){var d=pick();st.daisies.push(d);save();renderFlowers(d);text()};
+$("paid").onclick=function(){st.paid++;save();renderSun();sparkle();text()};
+var armed=false,tm;
+$("reset").onclick=function(){
+  var b=$("reset");
+  if(!armed){armed=true;b.textContent="Tap again to clear everything";tm=setTimeout(function(){armed=false;b.textContent="Start the field again"},3500);return}
+  clearTimeout(tm);armed=false;b.textContent="Start the field again";
+  st={daisies:[],paid:0};save();renderFlowers();renderSun();$("sparks").innerHTML="";text();
+};
+renderFlowers();renderSun();text();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1335 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mavis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&family=Young+Serif&display=swap">
+<style>
+/* Layout: one narrow phone column, a Mavis voice line up top, a fixed icon tab bar at the bottom */
+:root{
+  --bg:#F1F4EF; --surface:#FFFFFF; --ink:#1E2928; --muted:#5B6966; --line:#D6DED8;
+  --accent:#4A3E8E; --accent-ink:#FFFFFF; --accent-soft:#E8E4F7;
+  --gold:#B27812; --gold-soft:#FBF0D9; --good:#2C7A57; --good-soft:#DDF1E6;
+  --warn:#B04E26; --warn-soft:#FBE6DC;
+  --sky:#8ED0F5; --sky-ink:#0F3350; --amber:#FFB400; --amber-ink:#3A2600;
+  --q1:#B9E4A6; --q2:#F7B6C8; --q3:#C7B8F5; --wood:#F0C89A; --bar-ink:#1E2928; --sun:#FFC800;
+  --display:"Young Serif", Georgia, "Times New Roman", serif;
+  --body:"Lexend", "Century Gothic", "Avenir Next", system-ui, sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131817; --surface:#1C2322; --ink:#E7EEEA; --muted:#9BA9A5; --line:#2E3836;
+  --accent:#A99CF2; --accent-ink:#17142B; --accent-soft:#2A2645;
+  --gold:#E4B04C; --gold-soft:#3A2F17; --good:#5DC292; --good-soft:#18342A;
+  --warn:#EC8B61; --warn-soft:#3D2319;
+  --sky:#1D5C86; --sky-ink:#EAF6FF; --amber:#9A6A00; --amber-ink:#FFF3D6;
+  --q1:#2F6B3F; --q2:#8A3F5A; --q3:#51449A; --wood:#6B4A2A; --bar-ink:#F2F6F3; --sun:#FFD84D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131817; --surface:#1C2322; --ink:#E7EEEA; --muted:#9BA9A5; --line:#2E3836;
+  --accent:#A99CF2; --accent-ink:#17142B; --accent-soft:#2A2645;
+  --gold:#E4B04C; --gold-soft:#3A2F17; --good:#5DC292; --good-soft:#18342A;
+  --warn:#EC8B61; --warn-soft:#3D2319;
+  --sky:#1D5C86; --sky-ink:#EAF6FF; --amber:#9A6A00; --amber-ink:#FFF3D6;
+  --q1:#2F6B3F; --q2:#8A3F5A; --q3:#51449A; --wood:#6B4A2A; --bar-ink:#F2F6F3; --sun:#FFD84D; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;font-weight:400}
+.wrap{max-width:560px;margin:0 auto;padding-inline:16px;padding-block:18px 120px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:30px}
+h2{font-size:22px}
+h3{font-size:18px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.date{font-size:14px;color:var(--muted);text-align:right}
+.say{background:var(--accent-soft);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.say .face{font-size:28px;line-height:1}
+.say p{font-size:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-size:15px;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:500}
+.btn.good{background:var(--good);color:#fff;border-color:var(--good);font-weight:500}
+.btn.ghost{background:transparent}
+.btn.big{padding:14px 18px;font-size:17px;min-height:54px}
+.btn.wide{flex:1 1 140px;justify-content:center}
+.btn:focus-visible,.icon-btn:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.icon-btn{border:none;background:transparent;min-width:40px;min-height:40px;border-radius:10px;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--accent-soft)}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.pill.money{background:var(--gold-soft);border-color:transparent;color:var(--gold)}
+.pill.hard{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.pill.fun{background:var(--good-soft);border-color:transparent;color:var(--good)}
+.pill.due{background:var(--warn);color:#fff;border-color:transparent}
+.focus-title{display:flex;gap:12px;align-items:center}
+.focus-title .ic{font-size:34px}
+.next{border-left:4px solid var(--accent);padding:6px 0 6px 12px}
+.next .txt{font-size:19px;font-weight:500}
+.block{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;overflow-wrap:anywhere}
+.block a{color:var(--accent)}
+.ring-wrap{display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;flex:none}
+.ring circle{fill:none;stroke-width:9}
+.ring .bgc{stroke:var(--line)}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring text{fill:var(--ink);font-family:var(--body);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--good);border-radius:999px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--good)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;white-space:nowrap;font-size:14px;min-height:40px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.done-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.done-list li{display:flex;gap:8px;font-size:15px}
+.reward{border:2px solid var(--gold);background:var(--gold-soft)}
+.reward .kind{color:var(--gold)}
+.reward a.go{color:var(--accent);font-weight:500}
+.break{border:2px solid var(--good);background:var(--good-soft)}
+.qhead{display:flex;gap:12px;align-items:center;width:100%;border:none;background:transparent;text-align:left;padding:0;min-height:44px}
+.qhead .ic{font-size:28px;flex:none;width:36px;text-align:center}
+.qhead .t{flex:1;min-width:0}
+.qhead .t b{font-weight:500;display:block}
+.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chunk{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+.chunk:first-child{border-top:none}
+.chunk .ct{flex:1;min-width:0;padding-top:8px;font-size:15px;overflow-wrap:anywhere}
+.chunk.is-done .ct{color:var(--muted);text-decoration:line-through}
+.chunk .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.sect{display:flex;flex-direction:column;gap:10px}
+.sect>.label{padding-left:4px}
+.icons{display:flex;flex-wrap:wrap;gap:4px}
+.icons button{width:44px;height:44px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:22px}
+.icons button.on{border-color:var(--accent);background:var(--accent-soft)}
+.baros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.baro{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
+.tube{width:46px;height:170px;border-radius:24px;border:2px solid var(--line);background:var(--bg);position:relative;overflow:hidden}
+.tube i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 22px 22px}
+.tube i.pot{background:var(--accent)}
+.tube i.inc{background:var(--good)}
+.tube i.gift{background:var(--gold)}
+.tube i.earn{background:var(--good);opacity:.35}
+.baro .num{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.baro .cap{font-size:12px;color:var(--muted);line-height:1.3}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.types button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-height:62px}
+.types button span{font-size:22px}
+.types button.on{border-color:var(--accent);background:var(--accent-soft)}
+.entry{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.entry:first-child{border-top:none}
+.entry .e-ic{font-size:20px;width:28px;text-align:center}
+.entry .e-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.entry .e-a{font-variant-numeric:tabular-nums;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5}
+.nav-in{display:flex;max-width:560px;width:100%;justify-content:space-around}
+.tab{border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 4px;border-radius:12px;min-width:50px;min-height:52px}
+.tab span{font-size:24px;line-height:1.1}
+.tab.on{color:var(--accent);background:var(--accent-soft);font-weight:500}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:none;background:var(--gold);color:#fff;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:6}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:7}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;flex-direction:column;gap:10px;max-width:560px;margin:0 auto}
+.idea{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.idea:first-child{border-top:none;padding-top:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:calc(100% - 32px);z-index:9}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+
+/* chunk tools, prompts, celebration */
+.chunk-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0 10px 46px}
+.chunk-tools input[type=date]{width:auto;min-height:40px;padding:6px 10px}
+.pill.soon{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.ask{border:2px solid var(--accent);display:flex;flex-direction:column;gap:12px}
+.ask .q{font-size:19px;font-weight:500}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 16px;text-align:left;min-height:52px;font-size:15px}
+.regs{display:flex;flex-wrap:wrap;gap:8px}
+.reg{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.reg.did{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.reg .cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.reg.did .cnt{color:var(--good)}
+.icon-pick{width:54px;height:54px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:28px;-webkit-touch-callout:none;user-select:none}
+.daypick{display:flex;flex-wrap:wrap;gap:6px}
+.daypick button{min-width:46px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.daypick button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.summary{background:var(--gold-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.summary b{font-weight:600}
+.outcomes{display:flex;flex-wrap:wrap;gap:8px}
+.burst{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:12;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.burst .star{font-size:96px;line-height:1;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+.burst .msg{background:var(--gold);color:#fff;font-weight:600;border-radius:999px;padding:8px 18px;font-size:17px;animation:rise .9s ease-out both}
+.burst .sp{position:absolute;font-size:26px;animation:fly 1.1s ease-out both}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.15) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes rise{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}.tube{height:140px}}
+
+/* home bars, later screen, art field */
+.bars{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 300px)}
+.bars>.hbar{flex:1 0 auto;min-height:88px}
+.bars>.hbar.sky{flex-grow:1.4}
+.bars>.hbar.amber{flex-grow:1.15}
+.hbar{display:flex;align-items:center;gap:12px;border-radius:22px;padding:12px 14px;color:var(--bar-ink);border:none;text-align:left;width:100%;font:inherit;min-width:0}
+button.hbar:focus-visible,.hbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hbar .big-ic{font-size:48px;line-height:1;flex:none;width:56px;text-align:center}
+.hbar .big-ic.sm{font-size:40px;width:48px}
+.hbar .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.hbar .ttl{font-size:18px;font-weight:600;line-height:1.2}
+.hbar .small{font-size:14px}
+.hbar.sky{background:var(--sky);color:var(--sky-ink)}
+.hbar.sky .big-ic{font-size:68px;width:76px}
+.hbar .line{font-family:var(--display);font-size:22px;line-height:1.2;text-wrap:balance}
+.hbar .line.long{font-size:16px}
+.hbar .line.sm{font-size:19px}
+.hbar.amber{background:var(--amber);color:var(--amber-ink)}
+.hbar.amber.calm{background:transparent;border:2px dashed var(--amber);color:var(--ink)}
+.hbar .btnrow{display:flex;gap:8px}
+.hbar .btnrow .btn{flex:1;justify-content:center;padding:8px 10px;min-height:44px}
+.hbar.q1{background:var(--q1)}
+.hbar.q2{background:var(--q2)}
+.hbar.q3{background:var(--q3)}
+.hbar.slot{background:transparent;border:2px dashed var(--line);color:var(--muted)}
+.hbar .prog-b{font-variant-numeric:tabular-nums;font-size:13px}
+.hbtn{border:none;border-radius:999px;padding:8px 14px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;min-height:40px;text-align:left}
+.oddbar{background:var(--wood);min-height:60px;cursor:pointer}
+.oddbar.nudge{outline:3px solid var(--accent);outline-offset:2px}
+.laterbtns{display:grid;gap:10px}
+.laterbtns .btn{justify-content:flex-start;font-size:17px;min-height:54px}
+.meadow{border-radius:18px;overflow:hidden;line-height:0}
+.daisy-sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.daisy-grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes sway{from{transform:rotate(calc(var(--lean,2) * -1deg))}to{transform:rotate(calc(var(--lean,2) * 1deg))}}
+@keyframes grow{from{transform:scale(.01)}to{transform:scale(1)}}
+.sunflash{position:fixed;inset:0;z-index:13;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:rgba(0,0,0,.3)}
+.sunbox{width:220px;height:220px;border-radius:28px;background:linear-gradient(#6FB9EE,#BFE3FA);box-shadow:0 12px 36px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.sunbox svg{display:block;animation:pop2 .9s cubic-bezier(.2,1.4,.4,1) both}
+.sunbox .spk{position:absolute;font-size:22px;color:#F0BD00;animation:twinkle 1.1s ease-out both}
+.sunflash p{background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;font-size:15px;max-width:calc(100% - 32px);text-align:center}
+@keyframes pop2{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes twinkle{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.sunbox .spk{display:none}}
+
+/* quests tab */
+.addbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;border:none;border-radius:20px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:24px;font-weight:600;letter-spacing:.14em}
+.addbtn span{font-size:40px;line-height:1;letter-spacing:0}
+.qopen{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:4px solid var(--sun);border-radius:22px;padding:12px 14px;min-height:112px}
+.qopen .o-ic{font-size:72px;line-height:1;flex:none;width:80px;text-align:center}
+.qopen .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.qopen .ttl{font-size:19px;font-weight:600;line-height:1.2}
+.crumb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
+.secbar{min-height:60px;cursor:pointer;justify-content:space-between}
+.secbar.s-parked{background:var(--q3)}
+.secbar.s-waiting{background:var(--amber);color:var(--amber-ink)}
+.secbar.s-hold{background:var(--wood)}
+.secbar.s-done{background:var(--q1)}
+.qlist{display:flex;flex-direction:column;gap:6px}
+.qrow{display:flex;align-items:center;gap:12px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:56px;font:inherit;color:var(--ink);text-align:left}
+.qrow .r-ic{font-size:34px;width:42px;text-align:center;flex:none}
+.qrow .t{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.qhome{gap:10px;padding:14px}
+.qh-head{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;text-align:left;padding:0;font:inherit;color:var(--ink)}
+.qh-ic{font-size:64px;line-height:1;width:72px;text-align:center;flex:none}
+.qh-head .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.qh-t{font-family:var(--display);font-size:22px;font-weight:400;line-height:1.2;overflow-wrap:anywhere}
+.waitstrip{background:var(--amber);color:var(--amber-ink);border-radius:12px;padding:8px 12px;font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;gap:10px;align-items:center;min-width:0;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-height:60px}
+.tile.wide2{grid-column:1/-1}
+.tile .t-ic{font-size:28px;flex:none}
+.tile .t-tx{display:flex;flex-direction:column;min-width:0}
+.tile .t-tx b{font-size:15px;font-weight:500}
+.tile .t-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mind{display:flex;gap:12px;justify-content:center}
+.mind button{width:76px;height:76px;padding:0;border-radius:18px;border:2px solid var(--line);background:var(--surface);font-size:50px;line-height:1;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.mind button.on{border-color:var(--accent);background:var(--accent-soft)}
+.st5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.st5 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:4px 2px;font:inherit;color:var(--ink);min-height:78px;min-width:0}
+.st5 .i{font-size:42px;line-height:1.05}
+.st5 .w{font-size:10px;text-align:center;line-height:1.1}
+.st5 button.on{border-color:var(--accent);background:var(--accent-soft)}
+.icons.big button{width:52px;height:52px;font-size:28px}
+
+.qbw{display:flex;gap:8px;align-items:stretch}
+.qbw .hbar{flex:1;width:auto}
+.hbar.qb{background:var(--surface);color:var(--ink);border:4px solid var(--sun);min-height:92px}
+.hbar.qb .big-ic,.secbar .big-ic.sm{font-size:64px;width:72px;line-height:1}
+.hbar.qb .body{gap:2px}
+.secbar{min-height:92px}
+.qpark{flex:none;width:84px;border-radius:22px;border:2px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--ink);padding:4px}
+.qpark .i{font-size:44px;line-height:1}
+.qpark .w{font-size:11px}
+.qrow{min-height:76px}
+.qrow .r-ic{font-size:52px;width:60px;line-height:1}
+.tile.dim{opacity:.3}
+.tile.dim:active,.tile.dim:focus-visible{opacity:1}
+.grip{touch-action:none;-webkit-touch-callout:none;cursor:grab;font-size:26px;width:38px;min-height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);user-select:none;-webkit-user-select:none}
+.cw{position:relative;transition:transform .15s}
+.cw+.cw .chunk{border-top:1px solid var(--line)}
+.cw.drag{z-index:5;transition:none;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:12px}
+.dk{display:flex;gap:10px}
+.dk button{flex:1;min-height:100px;border-radius:18px;border:2px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
+.dk .i{font-size:52px;line-height:1}
+.dk small{color:var(--muted);font-size:12px}
+.dk button.on{border-color:var(--accent);background:var(--accent-soft)}
+.hbar.qb{width:100%}.hbar.qb .body{overflow-wrap:break-word;word-break:normal;gap:2px}.hbar.qb .ttl{font-size:17px}
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <h1>Mavis</h1>
+    <div class="date" id="date"></div>
+  </header>
+  <div class="say"><div class="face" aria-hidden="true">🫖</div><p id="mavis">Just finding my notebook, love. One moment.</p></div>
+  <main id="view"><div class="empty">Your Quests, money and books will appear here once Mavis has opened her notebook.</div></main>
+</div>
+<nav class="nav" aria-label="Sections"><div class="nav-in" id="nav"></div></nav>
+<button class="fab" id="fab" data-act="capOpen" aria-label="Catch an idea" hidden>💡</button>
+<div class="scrim" id="scrim" data-act="capClose" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Catch an idea" hidden>
+  <h3>Catch it, then back to your Quest</h3>
+  <textarea id="capText" placeholder="An idea, or a quick job like: check Canva subscription"></textarea>
+  <div class="row"><button class="btn primary wide" data-act="capSave">💡 Save as idea</button><button class="btn wide" data-act="capOdd">📝 Odd job</button><button class="btn ghost" data-act="capClose">Cancel</button></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- constants ---------- */
+const TABS=[["today","🌤️","Today"],["quests","🗺️","Quests"],["ideas","💡","Ideas"],["money","💷","Money"],["books","📚","Books"],["more","🧭","More"]];
+const ICONS=["🎨","💷","🧾","📚","✨","📱","🎄","🐦","🏦","🎙️","🖼️","🧭","📖","⛪","🏡","💡","✉️","🧺","🌱","🎵","🧵","📞","📝","🛒","🧳","🎓","🏥","🚗","🧘","🍳","📅","🔧","💻","🎁","🤝","🌍","📸","🎬","✂️","🧪"];
+const FEEL={fun:["😀","fun"],yucky:["🤢","yucky"],meh:["😐","no opinion"]};
+const TYPES={expense:["🧾","Start-up spend"],earned:["✅","Earned"],received:["🏦","Received"],gift:["🎁","Gift value"],sack:["💰","Money sack"],bong:["🌿","Bong"]};
+const DEFAULTS={startupPot:1000,incomeGoal:5000,dailyTargetMins:120,focusId:"",dislikes:[],likes:[],laundry:null,startHere:null};
+const MOVES=["Walk to the end of the garden and back","Stretch your arms up high for 30 seconds","Fill your water glass and drink half","Dance to one whole song","Tidy one surface, just one","Step outside and look at the sky for a minute","Roll your shoulders ten times each way"];
+const Y=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const W=p=>"https://en.wikipedia.org/wiki/"+p;
+const REWARDS=[
+ {id:"s1",kind:"Song",title:"Norah Jones: Don't Know Why",blurb:"Soft piano and that warm voice. Four minutes of calm.",url:Y("Norah Jones Don't Know Why")},
+ {id:"s2",kind:"Song",title:"Tracy Chapman: Fast Car",blurb:"One guitar, one voice, a whole story.",url:Y("Tracy Chapman Fast Car live")},
+ {id:"s3",kind:"Song",title:"Ruth B: Lost Boy",blurb:"Written on Vine, sung to the world. Creativity for all.",url:Y("Ruth B Lost Boy")},
+ {id:"s4",kind:"Song",title:"Malvina Reynolds: Little Boxes",blurb:"A gentle, sharp song about sameness, from a folk singer who started in her forties.",url:Y("Malvina Reynolds Little Boxes")},
+ {id:"s5",kind:"Song",title:"Malvina Reynolds: Magic Penny",blurb:"Love is something if you give it away. Very you.",url:Y("Malvina Reynolds Magic Penny")},
+ {id:"s6",kind:"Song",title:"Meghan Trainor: Like I'm Gonna Lose You",blurb:"A tender one to sing along to while you stretch.",url:Y("Meghan Trainor Like I'm Gonna Lose You")},
+ {id:"s7",kind:"Song",title:"Tracy Chapman: Give Me One Reason",blurb:"Blues shuffle. Tap your feet, that counts as movement.",url:Y("Tracy Chapman Give Me One Reason")},
+ {id:"b1",kind:"Building",title:"Bosco Verticale, Milan",blurb:"Two tower blocks with around 900 trees growing on their balconies.",url:W("Bosco_Verticale")},
+ {id:"b2",kind:"Building",title:"Straw bale houses",blurb:"Homes built from a farming by-product, warm and quiet inside.",url:W("Straw-bale_construction")},
+ {id:"b3",kind:"Building",title:"Green roofs",blurb:"Meadows, moss and gardens on top of buildings.",url:W("Green_roof")},
+ {id:"b4",kind:"Building",title:"The Eden Project, Cornwall",blurb:"Rainforest bubbles built in an old clay pit.",url:W("Eden_Project")},
+ {id:"b5",kind:"Building",title:"Earthships",blurb:"Off-grid homes made from tyres, bottles and earth, lit by the sun.",url:W("Earthship")},
+ {id:"b6",kind:"Building",title:"Gardens by the Bay, Singapore",blurb:"Supertrees that collect rainwater and solar power.",url:W("Gardens_by_the_Bay")},
+ {id:"c1",kind:"Craft",title:"Macramé with driftwood",blurb:"Knotted cord hung from a found branch. See how others make theirs.",url:Y("macrame driftwood wall hanging")},
+ {id:"c2",kind:"Craft",title:"Embroidered felt decorations",blurb:"Small, bright, stitched by hand. Christmas fayre inspiration too.",url:Y("embroidered felt christmas decorations handmade")},
+ {id:"c3",kind:"Craft",title:"Bold fabric lampshades",blurb:"Old lampshades recovered in brave prints.",url:Y("recover lampshade with bold fabric")},
+ {id:"c4",kind:"Craft",title:"Boro textiles",blurb:"Japanese patched cloth, mended again and again over generations.",url:W("Boro_(textile)")},
+ {id:"r1",kind:"Repair",title:"Visible mending: darning",blurb:"Holes turned into little woven patches you want people to see.",url:Y("visible mending darning jumper")},
+ {id:"r2",kind:"Repair",title:"Sashiko repair",blurb:"Running stitch that makes a patch beautiful.",url:Y("sashiko mending jeans tutorial")},
+ {id:"r3",kind:"Repair",title:"Kintsugi",blurb:"Broken pottery joined with gold. Mending as art.",url:W("Kintsugi")},
+ {id:"r4",kind:"Repair",title:"Upholstering a chair",blurb:"A tired chair made new with fabric that makes you smile.",url:Y("reupholster chair bold fabric beginner")}
+];
+
+/* ---------- state ---------- */
+const S={odd:null,ideas:{},quests:{},ledger:{},books:{},settings:null,day:null,ready:false,dbOk:null,tab:"today",openQ:null,showReward:null,onBreak:false,newType:"earned",newIcon:"",armed:null,mavis:null,routines:null,showDone:{},tools:null,askWait:null,iconsOpen:false,regsOpen:false,rMode:"weekdays",rDays:[1,2,3,4,5],waitOpen:false,merge:null,sumDraft:{},qSec:{},field:null,newQ:false,newName:"",todayFocus:false,oddOpen:false,oddPrompt:false,laterFor:null,laterDate:false,art:null,newDaisy:null,artPay:false};
+let db=null, unsubDay=null, dayKey=null, pendingRender=false, drag=null;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+try{const t=ls.get("mavis.tab","today");if(TABS.some(x=>x[0]===t))S.tab=t;}catch(e){}
+if(/^#(today|quests|ideas|money|books|more)$/.test(location.hash))S.tab=location.hash.slice(1);
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayKey=()=>keyOf(new Date());
+const addDays=(k,n)=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return keyOf(d)};
+const gbp=n=>"£"+(Math.round((+n||0)*100)/100).toLocaleString("en-GB",{minimumFractionDigits:(+n%1?2:0),maximumFractionDigits:2});
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const niceDate=k=>{if(!k)return"";const d=new Date(k+"T12:00:00");return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})};
+const settings=()=>Object.assign({},DEFAULTS,S.settings||{});
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,3200)}
+
+const queues={};
+/* ---------- celebration ---------- */
+function burst(msg){
+  const el=document.createElement("div");el.className="burst";el.setAttribute("role","status");
+  const sp=["✨","⭐","🌟","💫","✨","⭐"].map((x,i)=>{const a=i/6*Math.PI*2,r=110;return`<span class="sp" style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px">${x}</span>`}).join("");
+  el.innerHTML=`${sp}<div class="star">🌟</div><div class="msg">${esc(msg||"Chunk done!")}</div>`;
+  document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  setTimeout(()=>el.remove(),1700);
+}
+function save(path,data){
+  if(!db){toast("Mavis can't save in this view.");return Promise.resolve()}
+  const prev=queues[path]||Promise.resolve();
+  const p=prev.then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).catch(e=>{toast(e&&e.code==="quota_exceeded"?"Mavis's notebook is full. Delete some old entries.":"That didn't save. Check your connection and try again.")});
+  queues[path]=p;return p;
+}
+const saveQ=q=>{S.quests[q.id]=q;return save("quests/"+q.id,q)};
+const saveSettings=patch=>{const s=Object.assign(settings(),patch);S.settings=s;return save("settings/main",s)};
+function saveDay(d){S.day=d;return save("days/"+todayKey(),d)}
+const day=()=>clone(S.day||{minutes:0,done:[]});
+
+/* ---------- derived ---------- */
+const questsBy=st=>Object.values(S.quests).filter(q=>(q.status||"parked")===st).sort((a,b)=>(a.order||0)-(b.order||0));
+const nextChunk=q=>(q.chunks||[]).find(c=>!c.done);
+const progress=q=>{const c=q.chunks||[];return[c.filter(x=>x.done).length,c.length]};
+const APPT_RE=/\b(speak|call|ring|phone|meet|meeting|appointment|interview|visit)\b/i;
+const isAppt=c=>!!(c.time||APPT_RE.test(c.text||""));
+const openQs=()=>questsBy("open").filter(q=>!isWaiting(q));
+function isWaiting(q){
+  if(!q||q.status==="done"||q.status==="hold")return false;
+  if(q.waiting&&(q.waiting.until||0)>Date.now())return true;
+  const n=nextChunk(q);
+  if(!n)return false;
+  if(n.waiting&&(n.waiting.until||0)>Date.now())return true;
+  return !!(n.appt&&n.due&&daysTo(n.due)>1);
+}
+function waitInfo(q){
+  if(q.waiting&&(q.waiting.until||0)>Date.now())return(q.waiting.note||"waiting")+" · check "+whenText(q.waiting.until);
+  const n=nextChunk(q);if(!n)return"";
+  if(n.waiting&&(n.waiting.until||0)>Date.now())return(n.waiting.note||n.text)+" · check "+whenText(n.waiting.until);
+  if(n.appt&&n.due&&daysTo(n.due)>1)return n.text+" · "+niceDate(n.due)+(n.time?" "+n.time:"");
+  return"";
+}
+function workOn(qid){
+  const q=S.quests[qid];if(!q)return;
+  if(q.status!=="open"||isWaiting(q)){
+    if(openQs().length<3){const c=clone(q);c.status="open";c.order=Date.now();delete c.waiting;delete c.prevStatus;saveQ(c);toast("Opened "+q.title+".")}
+    else{S.tab="quests";S.openQ=qid;S.field=null;ls.set("mavis.tab","quests");toast("Three Quests are already open. Park one to open this.");render();window.scrollTo(0,0);return}
+  }
+  saveSettings({focusId:qid});S.tab="quests";S.openQ=qid;S.field=null;S.mavis=null;ls.set("mavis.tab","quests");render();window.scrollTo(0,0);
+}
+function focusQuest(){
+  const open=openQs(),id=settings().focusId;
+  return open.find(q=>q.id===id)||open[0]||null;
+}
+function ledgerList(){return Object.values(S.ledger).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0))}
+function sums(filter){const o={expense:0,earned:0,received:0,gift:0,sack:0,sackN:0,bongN:0};ledgerList().filter(filter).forEach(e=>{const a=+e.amount||0;if(e.type==="sack"){o.sack+=a;o.sackN++}else if(e.type==="bong")o.bongN++;else o[e.type]+=a});return o}
+function waitingList(){const o=[];Object.values(S.quests).forEach(q=>{if(q.status==="done")return;(q.chunks||[]).forEach(c=>{if(c.waiting&&!c.done)o.push({q,c,due:Date.now()>=(c.waiting.until||0)})})});return o.sort((a,b)=>(a.c.waiting.until||0)-(b.c.waiting.until||0))}
+function whenText(t){const d=new Date(t);return d.toDateString()===new Date().toDateString()?"today at "+hm(d):niceDate(keyOf(d))+" at "+hm(d)}
+function otherOpen(f){return openQs().find(q=>q.id!==(f&&f.id)&&nextChunk(q)&&!nextChunk(q).waiting)}
+function at9(days){const d=new Date();d.setDate(d.getDate()+days);d.setHours(9,0,0,0);return d.getTime()}
+/* ---------- regular jobs ---------- */
+const DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function routines(){return(S.routines&&S.routines.items)||[]}
+function saveRoutines(items){S.routines={items};return save("lists/routines",{items})}
+function weekStart(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return keyOf(d)}
+function rTarget(r){return r.mode==="days"?(r.days||[]).length:(+r.per||1)}
+function rWeekCount(r){const w=weekStart();return(r.log||[]).filter(k=>k>=w).length}
+function rDidToday(r){return(r.log||[]).includes(todayKey())}
+function rDueToday(r){if(r.mode==="days")return(r.days||[]).includes(new Date().getDay());return rWeekCount(r)<rTarget(r)||rDidToday(r)}
+function rWhen(r){if(r.mode==="days"){const d=r.days||[];if(d.length===7)return"every day";if(d.join()==="1,2,3,4,5")return"Mon to Fri";return d.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>DAYN[x]).join(", ")}return(+r.per===1?"once":+r.per===2?"twice":r.per+" times")+" a week, any day"}
+function chunkDue(c){if(!c.due||c.done)return null;const n=daysTo(c.due);return{n,txt:n<0?"overdue":n===0?"due today":n===1?"due tomorrow":"due "+niceDate(c.due)}}
+function parseWhen(text,futureOnly){
+  const M={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  const mon="(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+  let m=String(text).match(new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?"+mon+"\\b","i")),day,mi;
+  if(m){day=+m[1];mi=M[m[2].slice(0,3).toLowerCase()]}
+  else{m=String(text).match(new RegExp("\\b"+mon+"\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b","i"));if(m){mi=M[m[1].slice(0,3).toLowerCase()];day=+m[2]}}
+  if(day==null||day<1||day>31)return null;
+  let y=new Date().getFullYear(),d=new Date(y,mi,day,12);
+  const diff=Math.round((d-new Date(todayKey()+"T12:00:00"))/864e5);
+  if(diff<0){if(futureOnly||diff>=-60)return null;d=new Date(y+1,mi,day,12)}
+  let time="";const t=String(text).match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+  if(t){let hh=(+t[1])%12;if(/pm/i.test(t[3]))hh+=12;time=pad(hh)+":"+(t[2]||"00")}
+  else{const t2=String(text).match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);if(t2)time=pad(+t2[1])+":"+t2[2]}
+  return{date:keyOf(d),time};
+}
+function newChunk(text){const c={id:uid("c"),text,done:false,feel:"meh"},w=parseWhen(text);if(w){c.due=w.date;if(w.time)c.time=w.time;c.appt=isAppt(c)}return c}
+function autoParse(){
+  Object.values(S.quests).forEach(q=>{
+    if(q.status==="done")return;
+    const c2=clone(q);let ch=false;
+    (c2.chunks||[]).forEach(c=>{if(c.done||c.noParse)return;if(c.due){if(c.appt===undefined){c.appt=isAppt(c);ch=true}return}const w=parseWhen(c.text,true);if(w){c.due=w.date;if(w.time)c.time=w.time;c.appt=isAppt(c);ch=true}});
+    if(ch)saveQ(c2);
+  });
+}
+function duePill(c){const d=chunkDue(c);if(!d)return"";return` <span class="pill ${d.n<=2?"soon":""}">📅 ${d.txt}${c.time?" "+c.time:""}</span>`}
+function moneyQuestDoneToday(){const d=S.day;if(!d||!d.done)return false;return d.done.some(x=>{const q=S.quests[x.questId];return q&&q.money})}
+
+/* ---------- timer (kept on this device) ---------- */
+let timer=ls.get("mavis.timer",null), tick=null, wake=null;
+const SESSION=40*60000;
+function startTimer(qid){timer={questId:qid,startedAt:Date.now()};ls.set("mavis.timer",timer);S.onBreak=false;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}say("Right then. Forty minutes on this, and I'll tell you when to stretch your legs.");render()}
+function stopTimer(){if(!timer)return 0;const mins=Math.max(0,Math.round((Date.now()-timer.startedAt)/60000));const qid=timer.questId;timer=null;ls.set("mavis.timer",null);try{wake&&wake.release()}catch(e){}wake=null;
+  if(mins>0){const d=day();d.minutes=(d.minutes||0)+mins;saveDay(d);const q=S.quests[qid];if(q){const c=clone(q);c.minutes=(c.minutes||0)+mins;saveQ(c)}}
+  return mins}
+function remaining(){return timer?Math.max(0,SESSION-(Date.now()-timer.startedAt)):0}
+function onTick(){
+  if(!timer)return;
+  const r=remaining();
+  const t=$("#ringText"),fg=$("#ringFg");
+  if(t)t.textContent=Math.ceil(r/60000)+"m";
+  if(fg)fg.style.strokeDashoffset=String(283*(1-r/SESSION));
+  if(r<=0&&!S.onBreak){const mins=stopTimer();S.onBreak=true;S.oddPrompt=true;S.showReward=pickReward();say("That's "+mins+" minutes done. Up you get, love: movement break, then your treat.");render()}
+}
+tick=setInterval(onTick,1000);
+let lastDue=-1;setInterval(()=>{if(!S.ready)return;const n=waitingList().filter(x=>x.due).length*100+overdueList().length;if(n!==lastDue){const first=lastDue<0;lastDue=n;if(!first){S.mavis=null;render()}}},30000);
+
+/* ---------- Mavis voice ---------- */
+function say(t){S.mavis=t;const el=$("#mavis");if(el)el.textContent=t;const e2=$("#mavisToday");if(e2){e2.textContent=t;e2.classList.toggle("long",t.length>46)}}
+function defaultLine(){
+  const h=new Date().getHours(),open=openQs(),f=focusQuest();
+  const hi=h<12?"Morning, Micky.":h<17?"Afternoon, Micky.":"Evening, Micky.";
+  if(!S.ready)return"Just finding my notebook, love. One moment.";
+  if(!open.length)return hi+" Nothing's open yet. Pop over to Quests and open one.";
+  const dueW=waitingList().filter(x=>x.due);
+  if(dueW.length&&!timer)return hi+" Time to check: "+(dueW[0].c.waiting.note||dueW[0].c.text)+". Has it come through?";
+  const fn=f&&nextChunk(f);
+  if(fn&&fn.waiting&&!timer){const o=otherOpen(f);return f.title+" is waiting on someone else, so it's not stuck, it's parked. "+(o?"Let's do "+o.title+" meanwhile.":"Pick another Quest meanwhile.")}
+  if(timer)return"You're on "+(S.quests[timer.questId]||{}).title+". Keep going, I'm watching the clock.";
+  if(!moneyQuestDoneToday()&&h>=9)return hi+" No money Quest done yet today. Shall we tick one money chunk off first?";
+  const n=f&&nextChunk(f);
+  return n?hi+" Next up on "+f.title+": "+n.text+".":hi+" Pick a Quest and we'll get started.";
+}
+
+/* ---------- rewards ---------- */
+function pickReward(){
+  const s=settings(),recent=ls.get("mavis.recent",[]);
+  let pool=REWARDS.filter(r=>!s.dislikes.includes(r.id)&&!recent.includes(r.id));
+  if(!pool.length)pool=REWARDS.filter(r=>!s.dislikes.includes(r.id));
+  if(!pool.length)pool=REWARDS;
+  const liked=pool.filter(r=>s.likes.includes(r.id));
+  const from=liked.length&&Math.random()<.3?liked:pool;
+  const r=from[Math.floor(Math.random()*from.length)]||pool[0];
+  ls.set("mavis.recent",[r.id].concat(recent).slice(0,8));
+  return r;
+}
+function rewardCard(r){
+  if(!r)return"";
+  return `<section class="card reward" aria-label="Your reward">
+   <div class="row between"><span class="label kind">🎁 Your treat · ${esc(r.kind)}</span></div>
+   <h3>${esc(r.title)}</h3><p>${esc(r.blurb)}</p>
+   <a class="go" href="${esc(r.url)}" target="_blank" rel="noopener">Open it ↗</a>
+   <div class="row"><button class="btn" data-act="like" data-id="${r.id}">❤️ More like this</button><button class="btn" data-act="dislike" data-id="${r.id}">👎 Not for me</button><button class="btn ghost" data-act="another">🔀 Another</button></div>
+  </section>`;
+}
+
+/* ---------- laundry ---------- */
+function laundryState(){
+  const l=settings().laundry;if(!l||!l.start)return null;
+  const start=new Date(l.start),hang=new Date(start.getTime()+2*3600e3);
+  if(!l.hung)return{step:"hang",due:hang,dueNow:Date.now()>=hang};
+  const fold=new Date(new Date(l.hung).getTime()+24*3600e3);
+  return{step:"fold",due:fold,dueNow:Date.now()>=fold};
+}
+function laundryCard(){
+  const L=laundryState();
+  if(!L)return`<section class="card"><div class="row between"><h3>🧺 Laundry</h3><button class="btn" data-act="wash">Put a wash on</button></div><p class="small muted">Mavis will tell you when to hang it out (2 hours) and fold it (a day later). Each step is a movement break.</p></section>`;
+  const when=L.due.toDateString()===new Date().toDateString()?hm(L.due):niceDate(keyOf(L.due))+" "+hm(L.due);
+  return`<section class="card"><div class="row between"><h3>🧺 Laundry</h3>${L.dueNow?'<span class="pill due">Due now</span>':""}</div>
+   <p>${L.step==="hang"?"Hang it out at <b>"+when+"</b>":"Fold it at <b>"+when+"</b>"}</p>
+   <div class="row"><button class="btn good" data-act="${L.step==="hang"?"hung":"folded"}">${L.step==="hang"?"✅ Hung out":"✅ Folded"}</button><button class="btn ghost" data-act="laundryClear">Cancel</button></div></section>`;
+}
+
+/* ---------- fixed week ---------- */
+function todaysFixed(){
+  const d=new Date().getDay(),o=[];
+  if(d===1||d===5)o.push("🏊 Swim 6:45 to 10:00");
+  if(d===5)o.push("🌳 National Trust 10:00 to 13:00");
+  if(d===3)o.push("🥕 Oddbox arrives: menu plan and shopping list");
+  if(d===0)o.push("📅 Check Dayforce for new Brainkind shifts");
+  return o;
+}
+
+/* ---------- views ---------- */
+function viewToday(){
+  if(S.laterFor)return laterScreen();
+  const inFocus=!!(S.todayFocus||timer)&&!S.onBreak;
+  let h="";
+  if(S.onBreak)h+=breakCard();
+  if(inFocus)h+=focusSection()+oddNudge()+promptCard()+regularsCard()+waitBlock();
+  else h+=`<div class="bars">${teapotBar()}${amberBar()}${questBars()}</div>`+oddBar()+(S.oddOpen?oddList():"")+promptCard()+regularsCard()+waitBlock()+meadowCard();
+  h+=todayCard()+laundryCard();
+  return h;
+}
+function greet(){const h=new Date().getHours();return h<12?"Morning":h<17?"Afternoon":"Evening"}
+function todayLine(){
+  if(!S.ready)return"Just finding my notebook, love.";
+  if(timer)return"On "+((S.quests[timer.questId]||{}).title||"your Quest")+". Keep going!";
+  return greet()+" Micky. Pick a Quest!";
+}
+function startHereInfo(){
+  const sh=settings().startHere;if(!sh||!sh.qid)return null;
+  const q=S.quests[sh.qid];if(!q||q.status==="done")return null;
+  const c=(q.chunks||[]).find(x=>x.id===sh.cid);if(c&&c.done)return null;
+  if(sh.forDate&&sh.forDate>todayKey())return null;
+  return{qid:sh.qid,text:sh.text||(c&&c.text)||q.title};
+}
+function remindersNow(){
+  const o=[];
+  waitingList().filter(x=>x.due).forEach(x=>o.push("⏳ Check: "+(x.c.waiting.note||x.c.text)));
+  Object.values(S.quests).forEach(q=>{
+    if(q.status==="done")return;
+    if(q.waiting&&Date.now()>=(q.waiting.until||0))o.push("⏳ Check in: "+(q.waiting.note||q.title));
+    (q.chunks||[]).forEach(c=>{if(c.done||!c.due)return;const n=daysTo(c.due);if(n===0||n===1)o.push("📅 "+(n===0?"Today":"Tomorrow")+(c.time?" "+c.time:"")+": "+c.text)});
+  });
+  return o;
+}
+function teapotBar(){
+  const line=S.mavis||todayLine(),sh=startHereInfo(),R=remindersNow();
+  return`<section class="hbar sky" aria-label="Mavis"><span class="big-ic" aria-hidden="true">🫖</span><div class="body"><p class="line ${line.length>46?"long":""}" id="mavisToday">${esc(line)}</p>${sh?`<button class="hbtn" data-act="startHere" data-q="${sh.qid}">▶ Start here: ${esc(sh.text)}</button>`:""}${R.slice(0,2).map(r=>`<span class="small">${esc(r)}</span>`).join("")}${R.length>2?`<span class="small">+${R.length-2} more reminders</span>`:""}</div></section>`;
+}
+function overdueList(){
+  const now=Date.now(),o=[];
+  Object.values(S.quests).forEach(q=>{
+    if(q.status==="done")return;
+    (q.chunks||[]).forEach(c=>{const du=chunkDue(c);if(du&&du.n<0&&(c.snooze||0)<=now)o.push({kind:"chunk",q,c,n:du.n,text:c.text})});
+    if(q.date&&daysTo(q.date)<0&&(q.dateSnooze||0)<=now)o.push({kind:"qdate",q,c:null,n:daysTo(q.date),text:q.title+" ("+niceDate(q.date)+")"});
+  });
+  return o.sort((a,b)=>a.n-b.n);
+}
+function amberBar(){
+  const L=overdueList();
+  if(!L.length)return`<section class="hbar amber calm" aria-label="Overdue"><span class="big-ic sm" aria-hidden="true">✅</span><div class="body"><p class="line sm">Nothing overdue</p></div></section>`;
+  const x=L[0],late=-x.n,ids=`data-k="${x.kind}" data-q="${x.q.id}" data-c="${x.c?x.c.id:""}"`;
+  return`<section class="hbar amber" aria-label="Overdue reminder"><span class="big-ic sm" aria-hidden="true">⚠️</span><div class="body"><div><b class="ttl">${esc(x.text)}</b><div class="small">${x.kind==="chunk"?esc(x.q.title)+" · ":""}${late} day${late===1?"":"s"} overdue${L.length>1?" · "+(L.length-1)+" more":""}</div></div><div class="btnrow"><button class="btn good" data-act="odWork" ${ids}>▶ Work on it</button><button class="btn" data-act="odLater" ${ids}>⏰ Later</button></div></div></section>`;
+}
+function questBars(){
+  const open=openQs().slice(0,3),cols=["q1","q2","q3"];let h="";
+  for(let i=0;i<3;i++){
+    const q=open[i];
+    if(!q){h+=`<button class="hbar slot" data-act="tab" data-tab="quests"><span class="big-ic sm" aria-hidden="true">➕</span><div class="body"><b class="ttl">Open a Quest</b></div></button>`;continue}
+    const n=nextChunk(q),[dn,tot]=progress(q);
+    h+=`<button class="hbar ${cols[i]}" data-act="barQuest" data-id="${q.id}"><span class="big-ic" aria-hidden="true">${q.icon||"💡"}</span><div class="body"><b class="ttl">${esc(q.title)}</b><span class="small">${n?(n.waiting?"⏳ Waiting: "+esc(n.waiting.note||n.text):"Next: "+esc(n.text)):"All chunks done 🎉"}</span><span class="row small">${tags(q)}<span class="prog-b">${dn}/${tot}</span></span></div></button>`;
+  }
+  return h;
+}
+function oddBar(){
+  const left=oddItems().filter(x=>!x.done),open=S.oddOpen,nudge=S.oddPrompt&&left.length&&!open;
+  return`<button class="hbar oddbar ${nudge?"nudge":""}" id="oddBar" data-act="oddToggle" aria-expanded="${open}"><span class="big-ic sm" aria-hidden="true">🔨🪚</span><div class="body"><b class="ttl">Odd jobs</b>${nudge?`<span class="small">Let's get an odd job done!</span>`:""}</div><span class="small">${left.length} to do ${open?"▲":"▼"}</span></button>`;
+}
+function oddNudge(){
+  const left=oddItems().filter(x=>!x.done).length;
+  if(!S.oddPrompt||!left||timer)return"";
+  return`<button class="mini" data-act="oddGo"><span>🔨🪚 Let's get an odd job done</span><span class="small muted">${left} to do</span></button>`;
+}
+function breakCard(){
+  const f=focusQuest(),L=laundryState(),oddL=oddItems().filter(x=>!x.done);
+  const move=L&&L.dueNow?(L.step==="hang"?"🧺 Hang the washing out":"🧺 Fold the washing"):MOVES[Math.floor(Date.now()/60000)%MOVES.length];
+  const n=f&&nextChunk(f);
+  return`<section class="card break"><span class="label">Movement break · 5 to 10 minutes</span><h2>${esc(move)}</h2>
+      <p>${n?"When you're back: <b>"+esc(n.text)+"</b> on "+esc(f.title)+".":"When you're back, pick your next Quest."}</p>
+      <div class="row">${oddL.length?`<button class="btn good big wide" data-act="oddGo">🔨🪚 Let's get an odd job done</button>`:""}<button class="btn primary big wide" data-act="backToIt">▶ Back to it</button><button class="btn big wide" data-act="endBreak">I'm done for now</button></div></section>`+rewardCard(S.showReward);
+}
+function focusSection(){
+  const f=focusQuest(),open=openQs();
+  let h="";
+  if(!f){
+    h+=`<section class="card"><h2>No Quest open</h2><p class="muted">Open up to three Quests. Mavis keeps the rest safely parked.</p><button class="btn primary" data-act="tab" data-tab="quests">🗺️ Choose a Quest</button></section>`;
+    return h;
+  }
+    const n=nextChunk(f),[dn,tot]=progress(f);
+    h+=`<section class="card" aria-label="Current Quest">
+      ${timer?"":'<button class="btn ghost" data-act="homeBack">← Home</button>'}
+      ${open.length>1?`<div class="chips" role="group" aria-label="Switch Quest">${open.map(q=>`<button class="chip ${q.id===f.id?"on":""}" data-act="focus" data-id="${q.id}">${q.icon||"💡"} ${esc(q.title)}</button>`).join("")}</div>`:""}
+      <div class="focus-title"><span class="ic" aria-hidden="true">${f.icon||"💡"}</span><div><h2>${esc(f.title)}</h2><div class="row small">${tags(f)}<span class="prog">${dn} of ${tot} chunks</span></div></div></div>
+      ${n&&n.waiting?`<div class="next"><span class="label">⏳ Waiting on someone</span><div class="txt">${esc(n.waiting.note||n.text)}</div><div class="small muted">I'll remind you ${whenText(n.waiting.until)}. You've done your bit for now.</div></div>`:n?`<div class="next"><span class="label">Next chunk</span><div class="txt">${esc(n.text)}</div><div class="small muted">${FEEL[n.feel||"meh"][0]} ${FEEL[n.feel||"meh"][1]}${duePill(n)}</div></div>`:`<div class="next"><div class="txt">All chunks done! 🎉</div><div class="small muted">Mark this Quest finished, or add the next chunk in Quests.</div></div>`}
+      ${f.breadcrumb?`<div class="block"><span class="label">Where you got to</span><br>${linkify(f.breadcrumb)}</div>`:""}
+      <div class="block"><div class="row between"><span class="label">Starting block</span><button class="icon-btn" data-act="editQ" data-id="${f.id}" aria-label="Edit starting block">✏️</button></div>${f.start?linkify(f.start):'<span class="muted">Tap ✏️ to add links or notes.</span>'}</div>
+      ${timer&&timer.questId===f.id?`<div class="ring-wrap"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Time left"><circle class="bgc" cx="50" cy="50" r="45"/><circle class="fg" id="ringFg" cx="50" cy="50" r="45" stroke-dasharray="283" style="stroke-dashoffset:${283*(1-remaining()/SESSION)}" transform="rotate(-90 50 50)"/><text id="ringText" x="50" y="58" text-anchor="middle">${Math.ceil(remaining()/60000)}m</text></svg><div class="stack small"><b>Focus time</b><span class="muted">Stay on this one chunk. Ideas? Park them in More.</span></div></div>`:""}
+      <div class="row">
+        ${n&&n.waiting?`<button class="btn good big wide" data-act="waitDone" data-q="${f.id}" data-c="${n.id}">✅ Reply came</button>`+(otherOpen(f)?`<button class="btn primary big wide" data-act="focus" data-id="${otherOpen(f).id}">↪ ${esc(otherOpen(f).title)}</button>`:""):n?`<button class="btn good big wide" data-act="chunkDone" data-q="${f.id}" data-c="${n.id}">✅ Chunk done</button>`:`<button class="btn good big wide" data-act="finishQuest" data-q="${f.id}">🏁 Finish Quest</button>`}
+        ${timer?`<button class="btn big wide" data-act="stop">⏸ Stop</button>`:n&&n.waiting?"":`<button class="btn primary big wide" data-act="start" data-q="${f.id}">▶ Start 40 min</button>`}
+      </div>
+      ${n&&!n.waiting&&S.askWait!==n.id?`<button class="btn ghost" data-act="waitAsk" data-c="${n.id}">⏳ I've done my bit, now waiting on someone</button>`:""}
+      ${!timer?`<div class="row"><button class="btn wide" data-act="status" data-s="parked" data-q="${f.id}">🅿️ Park</button><button class="btn ghost wide" data-act="burner" data-q="${f.id}">⏬ Back burner</button></div>`:""}
+      ${n&&!n.waiting&&S.askWait===n.id?waitForm(f.id,n):""}
+      ${S.askCrumb?`<div class="stack"><label class="label" for="crumbIn">Before you go: what's the next step?</label><textarea id="crumbIn" placeholder="e.g. Section 2, page 3. Log in with work email.">${esc(f.breadcrumb||"")}</textarea><button class="btn primary" data-act="saveCrumb" data-q="${f.id}">Save and stop</button></div>`:""}
+    </section>`;
+    if(S.showReward)h+=rewardCard(S.showReward);
+  return h;
+}
+function waitBlock(){
+  let h="";
+  const W=waitingList().filter(x=>!x.due);
+  if(W.length&&!S.onBreak){
+    h+=`<button class="mini" data-act="waitList" aria-expanded="${S.waitOpen}"><span>⏳ Waiting on ${W.length===1?"1 thing":W.length+" things"}</span><span class="small muted">${S.waitOpen?"Hide":"Show"}</span></button>`;
+    if(S.waitOpen)h+=`<section class="card">${W.map(x=>`<p><b>${x.q.icon||"💡"} ${esc(x.c.waiting.note||x.c.text)}</b><br><span class="small muted">I'll ask you ${whenText(x.c.waiting.until)}</span></p>`).join("")}</section>`;
+  }
+  return h;
+}
+function todayCard(){
+  const d=S.day||{minutes:0,done:[]},s=settings();
+  let h="";
+  const pct=Math.min(100,Math.round(100*(d.minutes||0)/(s.dailyTargetMins||120)));
+  const td=sums(e=>e.date===todayKey());
+  h+=`<section class="card"><div class="row between"><h3>Today so far</h3><span class="small muted">${d.minutes||0} of ${s.dailyTargetMins} min</span></div>
+    <div class="bar" role="img" aria-label="${pct}% of today's focus time"><i style="width:${pct}%"></i></div>
+    <div class="row small"><span class="pill ${moneyQuestDoneToday()?"money":""}">${moneyQuestDoneToday()?"💷 Money Quest done today":"💷 Money Quest not done yet"}</span></div>
+    ${(d.done||[]).length?`<span class="label">Done list</span><div class="dots" aria-hidden="true">${d.done.map(()=>"<span></span>").join("")}</div><ul class="done-list">${d.done.slice().reverse().map(x=>`<li><span>${(S.quests[x.questId]||{}).icon||"✅"}</span><span>${esc(x.text)}</span></li>`).join("")}</ul>`:`<p class="small muted">Your done list fills up as you tick chunks off.</p>`}
+    <div class="stats"><div><b>${gbp(td.earned)}</b><span>✅ earned</span></div><div><b>${gbp(td.received)}</b><span>🏦 received</span></div><div><b>${gbp(td.gift)}</b><span>🎁 gifts</span></div><div><b>${td.sackN}</b><span>💰 sacks</span></div></div>
+  </section>`;
+  return h;
+}
+function laterScreen(){
+  const L=S.laterFor,q=S.quests[L.qid],c=q&&L.kind==="chunk"?(q.chunks||[]).find(x=>x.id===L.cid):null;
+  if(!q||(L.kind==="chunk"&&!c))return`<section class="card"><p>That reminder has gone.</p><button class="btn primary" data-act="laterCancel">Back to Today</button></section>`;
+  const what=c?c.text:q.title,cur=c?c.due:q.date;
+  return`<section class="card later"><div class="row between"><h2>Later</h2><button class="btn ghost" data-act="laterCancel">✖ Cancel</button></div>
+    <p><b>${esc(what)}</b><br><span class="small muted">${esc(q.title)}${cur?" · was due "+niceDate(cur):""}</span></p>
+    <div class="laterbtns">
+      <button class="btn" data-act="laterPick" data-m="h1">⏰ Remind me in 1 hour</button>
+      <button class="btn" data-act="laterPick" data-m="h4">⏰ Remind me in 4 hours</button>
+      <button class="btn" data-act="laterPick" data-m="d1">🌅 Remind me tomorrow</button>
+      <button class="btn" data-act="laterPick" data-m="w1">📅 Remind me in 1 week</button>
+      <button class="btn" data-act="laterRemove">🚫 Remove target date</button>
+      <button class="btn" data-act="laterReset">🗓️ Reset target date</button>
+    </div>
+    ${S.laterDate?`<div class="stack"><label class="label" for="laterDateIn">New target date</label><input type="date" id="laterDateIn" value="${todayKey()}"><button class="btn primary big" data-act="laterSaveDate">Save date</button></div>`:""}</section>`;
+}
+function setSnooze(L,until){
+  const q=clone(S.quests[L.qid]);if(!q.id)return;
+  if(L.kind==="chunk"){const c=(q.chunks||[]).find(x=>x.id===L.cid);if(c)c.snooze=until}else q.dateSnooze=until;
+  saveQ(q);
+}
+function setDue(L,v){
+  const q=clone(S.quests[L.qid]);if(!q.id)return;
+  if(L.kind==="chunk"){const c=(q.chunks||[]).find(x=>x.id===L.cid);if(c){if(v)c.due=v;else delete c.due;delete c.snooze}}
+  else{q.date=v;delete q.dateSnooze}
+  saveQ(q);
+}
+
+/* ---------- art field: daisy meadow and sun ---------- */
+const FULL=6;
+const SUN_BANDS=[["Stronger yellow","#FFD21F"],["Light orange","#FFB15C"],["Stronger orange","#FF8A1F"],["Light red","#FF6B5E"],["Stronger red","#E32619"],["Light crimson","#E8537A"],["Crimson","#C4122F"]];
+const art=()=>S.art||{daisies:[],artPayments:0};
+function artStatus(){
+  const a=art(),n=a.artPayments||0;
+  if(!n&&!(a.daisies||[]).length)return"The field is waiting for its first daisy.";
+  if(n<FULL){const l=FULL-n;return"The sun is "+l+" art payment"+(l===1?"":"s")+" away from full size."}
+  if(n===FULL)return"The sun is full size. The next payment starts the stronger yellow.";
+  if(n<=FULL*(SUN_BANDS.length+1)){const b=Math.floor((n-1)/FULL),st=(n-1)%FULL+1;return SUN_BANDS[b-1][0]+" is spreading from the centre: "+st+" of 6."}
+  return"The sun is fully crimson. The whole colour wheel is complete.";
+}
+function haloDef(id){return`<radialGradient id="${id}"><stop offset="0" stop-color="#FFF6B0" stop-opacity=".95"/><stop offset="1" stop-color="#FFF6B0" stop-opacity="0"/></radialGradient>`}
+function sunInner(n,gid){
+  const stage=Math.min(n,FULL),sc=(9+stage*4)/33;
+  let g=`<g transform="scale(${sc.toFixed(3)})"><circle r="64" fill="url(#${gid})"/><circle r="33" fill="#FFF3A8"/>`;
+  SUN_BANDS.forEach((b,i)=>{const step=Math.max(0,Math.min(6,n-FULL*(i+1)));if(step)g+=`<circle r="${(33*step/6).toFixed(2)}" fill="${b[1]}"/>`});
+  return g+"</g>";
+}
+function daisySVG(d,isNew){
+  const s=.5+.55*d.y,W=360,H=300,skyH=H*170/420,fieldH=H-skyH;
+  const tx=d.x*W-20*s,ty=skyH+fieldH*(.15+.78*d.y)-62*s;
+  let p="";
+  for(let i=0;i<d.petals;i++)p+=`<ellipse cx="0" cy="-8" rx="3.4" ry="7.5" transform="rotate(${(i*360/d.petals).toFixed(1)})" fill="#fff" stroke="#DCD8C8" stroke-width=".5"/>`;
+  return`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(3)})"><g class="${isNew?"daisy-grow":""}"><g class="daisy-sway" style="--lean:${d.lean};--d:-${d.phase}s"><path d="M20 62 Q${(20+d.bend).toFixed(1)} 40 20 18" fill="none" stroke="#2F7A2B" stroke-width="2.2" stroke-linecap="round"/><ellipse rx="6" ry="2.6" fill="#3C8F36" transform="translate(26 49) rotate(-30)"/><ellipse rx="6" ry="2.6" fill="#3C8F36" transform="translate(14 41) rotate(30)"/><g transform="translate(20 18)">${p}<circle r="4.3" fill="#F7C600"/></g></g></g></g>`;
+}
+function meadowSVG(){
+  const a=art(),n=a.artPayments||0,W=360,H=300,skyH=H*170/420;
+  const ds=(a.daisies||[]).slice().sort((p,q)=>p.y-q.y).map(d=>daisySVG(d,d.id===S.newDaisy)).join("");
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Art field. ${(a.daisies||[]).length} daisies and ${n} art payments." style="display:block;width:100%;height:auto"><defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB9EE"/><stop offset="1" stop-color="#BFE3FA"/></linearGradient><linearGradient id="mGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93D26C"/><stop offset="1" stop-color="#4C9A3B"/></linearGradient>${haloDef("mHalo")}</defs><rect width="${W}" height="${skyH.toFixed(1)}" fill="url(#mSky)"/><rect y="${skyH.toFixed(1)}" width="${W}" height="${(H-skyH).toFixed(1)}" fill="url(#mGrass)"/>${ds}<g transform="translate(284 52)">${sunInner(n,"mHalo")}</g></svg>`;
+}
+function meadowCard(){
+  const a=art(),n=a.artPayments||0,dn=(a.daisies||[]).length;
+  return`<section class="card" aria-label="Art field"><div class="meadow">${meadowSVG()}</div>
+    <div class="row"><button class="btn good wide" data-act="daisyAdd">🌼 I finished a work of art</button><button class="btn wide" data-act="artPayGo">☀️ Art payment</button></div>
+    <p class="small"><b>${dn}</b> daisies · <b>${n}</b> art payments</p><p class="small muted">${esc(artStatus())}</p></section>`;
+}
+function makeDaisy(list){
+  let bx=.5,by=.5,bd=-1;
+  for(let i=0;i<8;i++){
+    const x=.05+Math.random()*.9,y=Math.random();let near=1e9;
+    list.forEach(d=>{near=Math.min(near,Math.hypot((d.x-x)*360,(d.y-y)*195*1.6))});
+    if(near>bd){bd=near;bx=x;by=y}
+  }
+  return{id:uid("d"),x:bx,y:by,petals:9+Math.floor(Math.random()*4),lean:+((1.5+Math.random()*2.5)*(Math.random()<.5?1:-1)).toFixed(2),bend:+(Math.random()*8-4).toFixed(2),phase:+(Math.random()*4).toFixed(2)};
+}
+function sunFlash(prev,now){
+  const el=document.createElement("div");el.className="sunflash";el.setAttribute("role","status");
+  const svg=n=>`<svg viewBox="-64 -64 128 128" width="220" height="220" aria-hidden="true"><defs>${haloDef("fHalo")}</defs>${sunInner(n,"fHalo")}</svg>`;
+  let sp="";
+  for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,r=62+Math.random()*34;sp+=`<span class="spk" style="left:${(110+Math.cos(a)*r).toFixed(0)}px;top:${(110+Math.sin(a)*r).toFixed(0)}px;animation-delay:${(Math.random()*.6).toFixed(2)}s" aria-hidden="true">✦</span>`}
+  el.innerHTML=`<div class="sunbox">${svg(prev)}${sp}</div><p>${esc(artStatus())}</p>`;
+  document.body.appendChild(el);
+  setTimeout(()=>{const b=el.querySelector(".sunbox svg");if(b){const t=document.createElement("div");t.innerHTML=svg(now);b.replaceWith(t.firstChild)}},300);
+  const close=()=>el.remove();el.addEventListener("click",close);setTimeout(close,3200);
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+}
+
+/* one question at a time */
+function prompts(){
+  const d=S.day||{},ans=d.answered||[],o=[];
+  waitingList().filter(x=>x.due).forEach(x=>o.push({key:"w:"+x.c.id+":"+x.c.waiting.until,icon:"⏳",q:"Has this come through? "+(x.c.waiting.note||x.c.text),btns:[["✅ Yes, sorted","waitDone",x.q.id,x.c.id],["⏳ Ask me tomorrow","waitSnooze",x.q.id,x.c.id]]}));
+  Object.values(S.quests).filter(q=>q.status!=="done"&&q.waiting&&Date.now()>=(q.waiting.until||0)).forEach(q=>o.push({key:"qw:"+q.id+":"+q.waiting.until,icon:"⏳",q:"Check in: "+(q.waiting.note||"waiting")+" ("+q.title+"). Any news?",btns:[["✅ Heard back","qWaitDone",q.id],["⏳ Ask me tomorrow","qWaitSnooze",q.id]]}));
+  Object.values(S.quests).filter(q=>q.status==="done"&&!q.summary&&!q.noSummary).forEach(q=>o.push({key:"sum:"+q.id,icon:"✍️",q:q.title+" is finished. Shall we write its short summary before it's filed?",btns:[["✍️ Write it now","sumGo",q.id],["Later","promptLater"],["No summary needed","sumSkip",q.id]]}));
+  Object.values(S.quests).filter(q=>q.status!=="done").forEach(q=>(q.chunks||[]).forEach(c=>{const du=chunkDue(c);if(du&&du.n>=0&&du.n<=2)o.push({key:"due:"+c.id+":"+c.due+":"+du.n,icon:"📅",q:c.text+" is "+du.txt+" ("+q.title+")",btns:[["🎯 Work on it","dueGo",q.id],["👍 Noted","promptNoted"]]})}));
+  todaysFixed().forEach(t=>o.push({key:"fx:"+t,icon:"",q:t,btns:[["✅ Done","fixedDone"],["Not today","promptNoted"]]}));
+  Object.values(S.quests).filter(q=>q.date&&q.status!=="done"&&daysTo(q.date)>=0&&daysTo(q.date)<=14).sort((a,b)=>a.date.localeCompare(b.date)).forEach(q=>{const n=daysTo(q.date);o.push({key:"dt:"+q.id+":"+q.date,icon:"📅",q:q.title+(n===0?" is today":n===1?" is tomorrow":" is in "+n+" days"),btns:[["👍 Noted","promptNoted"],["🎯 Work on it","dueGo",q.id]]})});
+  return o.filter(x=>!ans.includes(x.key)&&!(S.later||[]).includes(x.key));
+}
+function promptCard(){
+  if(S.onBreak)return"";
+  const P=prompts();if(!P.length)return"";const p=P[0];
+  return`<section class="card ask" aria-label="Mavis asks"><div class="row between"><span class="label">Mavis asks</span>${P.length>1?`<span class="small muted">${P.length-1} more after this</span>`:""}</div>
+   <div class="q">${p.icon?p.icon+" ":""}${esc(p.q)}</div>
+   <div class="row">${p.btns.map((b,k)=>`<button class="btn ${k===0?"primary":""} ${b[1]==="promptLater"||b[1]==="sumSkip"?"ghost":""}" data-act="${b[1]}" data-key="${esc(p.key)}" ${b[2]?`data-q="${b[2]}"`:""} ${b[3]?`data-c="${b[3]}"`:""} data-text="${esc(p.q)}">${b[0]}</button>`).join("")}</div></section>`;
+}
+function answer(key){const d=day();d.answered=(d.answered||[]).concat([key]).slice(-80);return saveDay(d)}
+function regularsCard(){
+  const R=routines().filter(rDueToday);if(!R.length||S.onBreak)return"";
+  return`<section class="card"><div class="row between"><span class="label">🔁 Regulars today</span><span class="small muted">Tap when done</span></div><div class="regs">${R.map(r=>`<button class="reg ${rDidToday(r)?"did":""}" data-act="regTick" data-id="${r.id}" aria-pressed="${rDidToday(r)}">${rDidToday(r)?"✅":"⬜"} ${esc(r.text)} <span class="cnt">${rWeekCount(r)}/${rTarget(r)} this week</span></button>`).join("")}</div></section>`;
+}
+function daysTo(k){return Math.round((new Date(k+"T12:00:00")-new Date(todayKey()+"T12:00:00"))/864e5)}
+function waitForm(qid,c){return`<div class="stack"><label class="label" for="waitNote">What are you waiting for, and from who?</label><input id="waitNote" value="${esc(c.text)}"><label class="label" for="waitWhen">When should I remind you to check?</label><select id="waitWhen"><option value="h3">In 3 hours</option><option value="d1" selected>Tomorrow at 9</option><option value="d2">In 2 days</option><option value="d3">In 3 days</option><option value="d7">In a week</option></select><div class="row"><button class="btn primary" data-act="waitSet" data-q="${qid}" data-c="${c.id}">Set reminder</button><button class="btn ghost" data-act="waitCancel">Cancel</button></div></div>`}
+function oddItems(){return(S.odd&&S.odd.items)||[]}
+function oddList(){
+  const it=oddItems(),left=it.filter(x=>!x.done),doneT=it.filter(x=>x.done);
+  return`<section class="card" aria-label="Odd jobs">
+   <div>${left.map(x=>`<div class="chunk"><button class="icon-btn" data-act="oddTick" data-id="${x.id}" aria-label="Mark done">⬜</button><div class="ct">${esc(x.text)}</div><div class="tools"><button class="icon-btn" data-act="oddDel" data-id="${x.id}" aria-label="Delete">${S.armed===x.id?"🗑️?":"✖️"}</button></div></div>`).join("")}
+   ${doneT.slice(-5).map(x=>`<div class="chunk is-done"><button class="icon-btn" data-act="oddTick" data-id="${x.id}" aria-label="Mark not done">✅</button><div class="ct">${esc(x.text)}</div><div class="tools"><button class="icon-btn" data-act="oddDel" data-id="${x.id}" aria-label="Delete">${S.armed===x.id?"🗑️?":"✖️"}</button></div></div>`).join("")}</div>
+   <div class="row"><input id="oddIn" placeholder="e.g. Check Canva subscription" aria-label="New odd job"><button class="btn primary" data-act="oddAdd">Add</button></div>
+   ${doneT.length?`<button class="btn ghost" data-act="oddClear">Clear finished jobs</button>`:""}</section>`;
+}
+function saveOdd(items){S.odd={items};return save("lists/oddjobs",{items})}
+function addOdd(lines){saveOdd(oddItems().concat(lines.map((t,k)=>({id:uid("o")+k,text:t,done:false}))))}
+const dIcon=q=>q&&q.dateKind==="target"?"🎯":"📅";
+function tags(q){let t="";if(q.date&&q.status!=="done"){const n=daysTo(q.date);t+=`<span class="pill ${n>=0&&n<=7?"due":""}">${dIcon(q)} ${niceDate(q.date)}${n===0?" · today":n===1?" · tomorrow":n>1&&n<=14?" · "+n+" days":""}</span>`}if(q.money)t+=`<span class="pill money" title="Earns money" aria-label="Earns money">£</span>`;if(q.hard)t+=`<span class="pill hard" title="Challenging" aria-label="Challenging">💪</span>`;if(q.fun)t+=`<span class="pill fun" title="Fun" aria-label="Fun">🎨</span>`;return t}
+
+function chunkRow(q,c,i){
+  const open=S.tools===c.id;
+  return`<div class="chunk ${c.done?"is-done":""}">
+      ${i>=0&&!c.done?`<span class="grip" data-grip="${c.id}" role="button" aria-label="Drag to reorder">⠿</span>`:""}<button class="icon-btn" data-act="tickChunk" data-q="${q.id}" data-c="${c.id}" aria-label="${c.done?"Mark not done":"Mark done"}">${c.done?"✅":"⬜"}</button>
+      <div class="ct">${esc(c.text)}${duePill(c)}${c.waiting&&!c.done?`<br><span class="small muted">⏳ Waiting · I'll ask ${whenText(c.waiting.until)}</span>`:""}</div>
+      <div class="tools"><button class="icon-btn" data-act="tools" data-c="${c.id}" aria-label="More options for this chunk" aria-expanded="${open}">⋯</button></div></div>
+      ${open?`<div class="chunk-tools">
+        <button class="btn" data-act="feel" data-q="${q.id}" data-c="${c.id}" aria-label="Rate: ${FEEL[c.feel||"meh"][1]}">${FEEL[c.feel||"meh"][0]} ${FEEL[c.feel||"meh"][1]}</button>
+        ${i>0?`<button class="btn" data-act="up" data-q="${q.id}" data-c="${c.id}">⬆️ Move up</button>`:""}
+        ${c.done?"":`<label class="small" for="due-${c.id}">📅 Deadline</label><input type="date" id="due-${c.id}" data-cdue="${c.id}" data-q="${q.id}" value="${esc(c.due||"")}">${c.due?`<button class="btn ghost" data-act="dueClear" data-q="${q.id}" data-c="${c.id}">Clear date</button>`:""}`}
+        ${!c.done&&c.due?`<button class="btn ${c.appt?"good":""}" data-act="apptToggle" data-q="${q.id}" data-c="${c.id}">📌 ${c.appt?"Quest hidden until the day before":"Hide Quest until the day before"}</button>`:""}
+        ${c.done?"":c.waiting?`<button class="btn good" data-act="waitDone" data-q="${q.id}" data-c="${c.id}">✅ It came through</button>`:`<button class="btn" data-act="waitAsk" data-c="${c.id}">⏳ Waiting on someone</button>`}
+        <button class="btn ghost" data-act="delChunk" data-q="${q.id}" data-c="${c.id}">${S.armed===c.id?"Tap again to delete":"✖️ Delete"}</button>
+      </div>`:""}
+      ${S.askWait===c.id&&!c.done&&!c.waiting?waitForm(q.id,c):""}`;
+}
+const OUTCOMES={go:"✅ Went ahead",no:"✋ Decided not to",pause:"⏸ Paused for now"};
+function summaryText(q){const m=q.summary||{};return{title:q.title,when:q.finishedAt?niceDate(keyOf(new Date(q.finishedAt))):"",outcome:OUTCOMES[m.outcome]||"",did:m.did||"",facts:m.facts||"",decision:m.decision||"",next:m.next||""}}
+function summaryBlock(q){
+  if(q.summary&&!(S.sumEdit===q.id)){const t=summaryText(q);
+    return`<div class="summary"><span class="label">Quest summary${t.when?" · finished "+t.when:""}</span>
+      ${t.outcome?`<p><b>${esc(t.outcome)}</b></p>`:""}
+      ${t.decision?`<p><b>Decision and why:</b><br>${linkify(t.decision)}</p>`:""}
+      ${t.facts?`<p><b>Key facts:</b><br>${linkify(t.facts)}</p>`:""}
+      ${t.did?`<p><b>What I did:</b><br>${linkify(t.did)}</p>`:""}
+      ${t.next?`<p><b>If I pick it up again:</b><br>${linkify(t.next)}</p>`:""}
+      <div class="row"><button class="btn primary" data-act="sumSave1" data-q="${q.id}">⬇️ Save to Files (Word)</button><button class="btn ghost" data-act="sumEdit" data-q="${q.id}">✏️ Edit</button></div></div>`}
+  const m=Object.assign({},q.summary||{},S.sumDraft[q.id]||{}),did=m.did!=null?m.did:(q.chunks||[]).filter(c=>c.done).map(c=>"• "+c.text).join("\n");
+  return`<div class="summary"><span class="label">✍️ Short summary before it's filed</span>
+    <p class="small">How did it end?</p>
+    <div class="outcomes">${Object.entries(OUTCOMES).map(([k,v])=>`<button class="chip ${m.outcome===k?"on":""}" data-act="sumOut" data-q="${q.id}" data-o="${k}">${v}</button>`).join("")}</div>
+    <label class="label" for="sd-${q.id}">Final decision and why</label><textarea id="sd-${q.id}" data-sum="decision" data-q="${q.id}" placeholder="e.g. Not doing the fayre this year: stall is £60 and I'd need 40 sales to break even.">${esc(m.decision||"")}</textarea>
+    <label class="label" for="sf-${q.id}">Key facts and figures</label><textarea id="sf-${q.id}" data-sum="facts" data-q="${q.id}" placeholder="Costs, prices, dates, contacts, links">${esc(m.facts||"")}</textarea>
+    <label class="label" for="sw-${q.id}">What I did</label><textarea id="sw-${q.id}" data-sum="did" data-q="${q.id}">${esc(did)}</textarea>
+    <label class="label" for="sn-${q.id}">If I pick it up again (optional)</label><textarea id="sn-${q.id}" data-sum="next" data-q="${q.id}" placeholder="Where to start, who to ask">${esc(m.next||"")}</textarea>
+    <div class="row"><button class="btn primary" data-act="sumDone" data-q="${q.id}">💾 Save summary</button>${q.summary?`<button class="btn ghost" data-act="sumCancel" data-q="${q.id}">Cancel</button>`:""}</div></div>`;
+}
+function qrow(q){
+  const [dn,tot]=progress(q);
+  return`<button class="qrow" data-act="openQuest" data-id="${q.id}"><span class="r-ic" aria-hidden="true">${q.icon||"💡"}</span><span class="t"><b>${esc(q.title)}</b>${waitInfo(q)?`<span class="small muted">⏳ ${esc(waitInfo(q))}</span>`:""}</span><span class="prog">${dn}/${tot}</span></button>`;
+}
+function openBar(q){
+  const n=nextChunk(q),[dn,tot]=progress(q);
+  return`<button class="hbar qb" data-act="openQuest" data-id="${q.id}"><span class="big-ic" aria-hidden="true">${q.icon||"💡"}</span><span class="body"><b class="ttl">${esc(q.title)}</b><span class="small">${n?(n.waiting?"⏳ ":"Next: ")+esc(pv(n.text,48)):(tot?"All done 🎉":"No chunks yet")}</span></span><span class="small">${dn}/${tot}</span></button>`;
+}
+function secBar(key,icon,label,list){
+  const open=!!S.qSec[key];
+  return`<button class="hbar secbar s-${key}" data-act="qSec" data-k="${key}" aria-expanded="${open}"><span class="big-ic sm" aria-hidden="true">${icon}</span><b class="ttl">${label}</b><span class="small">${list.length} ${open?"▲":"▼"}</span></button>`+(open?`<div class="qlist">${list.map(qrow).join("")||'<p class="small muted">Nothing here.</p>'}</div>`:"");
+}
+function viewQuests(){
+  if(S.field&&S.quests[S.field.qid])return fieldScreen();
+  if(S.newQ)return newQuestScreen();
+  if(S.openQ&&S.quests[S.openQ])return questHome(S.quests[S.openQ]);
+  S.openQ=null;S.field=null;
+  const open=openQs(),parked=questsBy("parked").filter(q=>!isWaiting(q)),waiting=Object.values(S.quests).filter(q=>isWaiting(q));
+  let h=`<button class="addbtn" data-act="newQuest" aria-label="Add a new Quest"><span aria-hidden="true">🗺️</span> ADD</button>`;
+  h+=`<div class="sect"><span class="label">Open · ${open.length} of 3</span>${open.map(openBar).join("")||`<p class="small muted">Nothing open. Open one from the lists below.</p>`}</div>`;
+  h+=`<div class="sect">${secBar("parked","🅿️","Parked",parked)}${secBar("waiting","⏳","Waiting on someone",waiting)}${secBar("hold","⏬","Back burner",questsBy("hold"))}${secBar("done","🏁","Finished",questsBy("done"))}</div>`;
+  h+=regularsManage();
+  return h;
+}
+function newQuestScreen(){
+  return`<section class="card"><div class="row between"><h2>🗺️ New Quest</h2><button class="btn ghost" data-act="newCancel">✖ Close</button></div>
+   <span class="label">1. Choose an icon</span><div class="icons big" role="group" aria-label="Choose an icon">${ICONS.map(i=>`<button class="${S.newIcon===i?"on":""}" data-act="icon" data-i="${i}" aria-label="Icon ${i}" aria-pressed="${S.newIcon===i}">${i}</button>`).join("")}</div>
+   <label class="label" for="newQuestName">2. Name it</label><input id="newQuestName" placeholder="e.g. Record the audiobook" value="${esc(S.newName||"")}">
+   <button class="btn primary big" data-act="saveNewQuest">Save Quest</button></section>`;
+}
+function pv(s,l){s=String(s||"").replace(/\s+/g," ").trim();return s.length>l?s.slice(0,l-1)+"…":s}
+function questHome(q){
+  const [dn,tot]=progress(q),n=nextChunk(q),W=q.waiting,st=q.status||"parked";
+  let h=`<button class="btn ghost" data-act="questBack">← Quests</button>`;
+  if(st==="done")h+=summaryBlock(q);
+  h+=`<section class="card qhome"><button class="qh-head" data-act="fieldOpen" data-k="name" data-q="${q.id}" aria-label="Change name or icon"><span class="qh-ic" aria-hidden="true">${q.icon||"💡"}</span><span class="t"><b class="qh-t">${esc(q.title)}</b><span class="small muted">${dn}/${tot} chunks${q.minutes?" · "+q.minutes+" min":""}</span></span><span class="small muted" aria-hidden="true">✏️</span></button>
+   ${waitInfo(q)?`<div class="waitstrip">⏳ ${esc(waitInfo(q))}</div>`:""}
+   ${st==="open"?`<button class="btn primary big" data-act="focusGo" data-id="${q.id}">🎯 Work on this now</button>`:`<button class="btn primary big" data-act="status" data-s="open" data-q="${q.id}">▶ Open this Quest</button>`}
+   <div class="tiles">
+    <button class="tile wide2" data-act="fieldOpen" data-k="chunks" data-q="${q.id}"><span class="t-ic" aria-hidden="true">✅</span><span class="t-tx"><b>Chunks ${dn}/${tot}</b><small>${n?"Next: "+esc(pv(n.text,60)):(tot?"All done 🎉":"Add the first step")}</small></span></button>
+    <button class="tile" data-act="fieldOpen" data-k="start" data-q="${q.id}"><span class="t-ic" aria-hidden="true">🧭</span><span class="t-tx"><b>Starting block</b><small>${esc(pv(q.start,40)||"Notes and links")}</small></span></button>
+    <button class="tile" data-act="fieldOpen" data-k="crumb" data-q="${q.id}"><span class="t-ic" aria-hidden="true">📍</span><span class="t-tx"><b>Breadcrumb</b><small>${esc(pv(q.breadcrumb,40)||"Where you got to")}</small></span></button>
+    <button class="tile ${q.date?"":"dim"}" data-act="fieldOpen" data-k="date" data-q="${q.id}"><span class="t-ic" aria-hidden="true">${dIcon(q)}</span><span class="t-tx"><b>${q.date?(q.dateKind==="target"?"Target":"Deadline"):"Target / deadline"}</b><small>${q.date?niceDate(q.date):"Set a date"}</small></span></button>
+    <button class="tile ${W?"":"dim"}" data-act="fieldOpen" data-k="wait" data-q="${q.id}"><span class="t-ic" aria-hidden="true">⏳</span><span class="t-tx"><b>Waiting</b><small>${W?esc(pv(W.note,30)):"On someone?"}</small></span></button>
+   </div>
+   <div class="mind" role="group" aria-label="Mindset"><button class="${q.hard?"on":""}" data-act="flag" data-f="hard" data-q="${q.id}" aria-pressed="${!!q.hard}" aria-label="Challenging" title="Challenging">💪</button><button class="${q.fun?"on":""}" data-act="flag" data-f="fun" data-q="${q.id}" aria-pressed="${!!q.fun}" aria-label="Fun" title="Fun">🎨</button><button class="${q.money?"on":""}" data-act="flag" data-f="money" data-q="${q.id}" aria-pressed="${!!q.money}" aria-label="Earns money" title="Earns money">£</button></div>
+   <div class="st5">
+    <button class="${st==="parked"?"on":""}" data-act="status" data-s="parked" data-q="${q.id}"><span class="i" aria-hidden="true">🅿️</span><span class="w">Park</span></button>
+    <button class="${st==="hold"?"on":""}" data-act="status" data-s="hold" data-q="${q.id}"><span class="i" aria-hidden="true">⏬</span><span class="w">Back burner</span></button>
+    <button class="${st==="done"?"on":""}" data-act="status" data-s="done" data-q="${q.id}"><span class="i" aria-hidden="true">🏁</span><span class="w">Finished</span></button>
+    <button data-act="fieldOpen" data-k="merge" data-q="${q.id}"><span class="i" aria-hidden="true">🔀</span><span class="w">Merge</span></button>
+    <button data-act="delQuest" data-q="${q.id}"><span class="i" aria-hidden="true">🗑️</span><span class="w">${S.armed===q.id?"Sure?":"Delete"}</span></button>
+   </div></section>`;
+  return h;
+}
+function fieldScreen(){
+  const F=S.field,q=S.quests[F.qid];
+  const head=t=>`<div class="row between"><h2>${t}</h2><button class="btn ghost" data-act="fieldBack">✖ Close</button></div>`;
+  const save=(k)=>`<div class="row"><button class="btn primary big wide" data-act="fieldSave" data-k="${k}" data-q="${q.id}">Save</button><button class="btn big wide" data-act="fieldBack">Cancel</button></div>`;
+  switch(F.key){
+  case"name":return`<section class="card">${head(esc(q.icon||"💡")+" Name and icon")}<label class="label" for="fld-name">Name</label><input id="fld-name" value="${esc(q.title)}">${save("name")}<span class="label">Or tap an icon</span><div class="icons big" role="group" aria-label="Choose an icon">${ICONS.map(i=>`<button class="${q.icon===i?"on":""}" data-act="qIcon" data-i="${i}" data-q="${q.id}" aria-label="Icon ${i}">${i}</button>`).join("")}</div></section>`;
+  case"chunks":{
+    const chunks=q.chunks||[],todo=chunks.filter(c=>!c.done),doneC=chunks.filter(c=>c.done),showD=S.showDone[q.id];
+    return`<section class="card">${head("✅ Chunks")}<div>${todo.map((c,i)=>`<div class="cw" data-cid="${c.id}">`+chunkRow(q,c,i)+`</div>`).join("")||`<p class="small muted">No chunks yet. What's the very first small step?</p>`}</div>
+      ${doneC.length?`<button class="btn ghost" data-act="showDone" data-q="${q.id}" aria-expanded="${!!showD}">✅ ${doneC.length} done · ${showD?"hide":"show"}</button>${showD?`<div>${doneC.map(c=>chunkRow(q,c,-1)).join("")}</div>`:""}`:""}
+      <div class="row"><input id="addChunk-${q.id}" placeholder="e.g. Phone John 4th Nov 11am" aria-label="New chunk"><button class="btn primary" data-act="addChunk" data-q="${q.id}">Add</button></div>
+      <p class="small muted">Put a date and time in a chunk and I'll remind you the day before and that morning.</p>
+      <button class="btn primary big" data-act="fieldBack">Done</button></section>`}
+  case"start":return`<section class="card">${head("🧭 Starting block")}<label class="label" for="fld-start">Links, what's done, research</label><textarea id="fld-start" style="min-height:160px">${esc(q.start||"")}</textarea>${save("start")}</section>`;
+  case"crumb":return`<section class="card">${head("📍 Breadcrumb")}<label class="label" for="fld-crumb">Where you got to</label><textarea id="fld-crumb" style="min-height:120px">${esc(q.breadcrumb||"")}</textarea>${save("crumb")}</section>`;
+  case"date":{const k=S.dkind||q.dateKind||"deadline";return`<section class="card">${head("🎯 Target or 📅 deadline")}<div class="dk" role="group" aria-label="Which kind of date"><button class="${k==="target"?"on":""}" data-act="dkind" data-v="target" aria-pressed="${k==="target"}"><span class="i" aria-hidden="true">🎯</span><b>Target</b><small>Aim for it</small></button><button class="${k==="deadline"?"on":""}" data-act="dkind" data-v="deadline" aria-pressed="${k==="deadline"}"><span class="i" aria-hidden="true">📅</span><b>Deadline</b><small>Must be done by</small></button></div><label class="label" for="fld-date">Date</label><input type="date" id="fld-date" value="${esc(q.date||"")}">${save("date")}${q.date?`<button class="btn ghost" data-act="dateClear" data-q="${q.id}">🚫 Remove the date</button>`:""}</section>`}
+  case"wait":{
+    const W=q.waiting,tom=addDays(todayKey(),1);
+    return`<section class="card">${head("⏳ Waiting on someone")}${W?`<div class="waitstrip">Waiting on ${esc(W.note||"someone")}. I'll remind you ${whenText(W.until)}.</div><button class="btn good big" data-act="qWaitClear" data-q="${q.id}">✅ Heard back, bring it back</button><span class="label">Or change it</span>`:`<p class="small muted">Park this Quest until you can check in. It comes back as a reminder that morning.</p>`}
+      <label class="label" for="fld-wnote">Who or what are you waiting on?</label><input id="fld-wnote" value="${esc(W?W.note:"")}" placeholder="e.g. Solicitor's reply">
+      <label class="label" for="fld-wdate">Check-in date</label><input type="date" id="fld-wdate" value="${W?keyOf(new Date(W.until)):tom}">
+      <div class="row"><button class="btn primary big wide" data-act="qWaitSet" data-q="${q.id}">⏳ Park until then</button><button class="btn big wide" data-act="fieldBack">Cancel</button></div></section>`}
+  case"merge":return`<section class="card">${head("🔀 Merge")}<label class="label" for="mergeTo">Move this Quest's unfinished chunks and notes into</label><select id="mergeTo">${Object.values(S.quests).filter(x=>x.id!==q.id&&x.status!=="done").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(x=>`<option value="${x.id}">${x.icon||"💡"} ${esc(x.title)}</option>`).join("")}</select><p class="small muted">Then this Quest is removed.</p><div class="row"><button class="btn primary big wide" data-act="mergeGo" data-q="${q.id}">🔀 Move and remove</button><button class="btn big wide" data-act="fieldBack">Cancel</button></div></section>`;
+  }
+  return"";
+}
+
+function regularsManage(){
+  const R=routines();
+  let h=`<button class="mini" data-act="regsToggle" aria-expanded="${S.regsOpen}"><span>🔁 Regular jobs (${R.length})</span><span class="small muted">${S.regsOpen?"Hide":"Show and add"}</span></button>`;
+  if(!S.regsOpen)return h;
+  return h+`<section class="card"><p class="small muted">Small repeating jobs that aren't Quests. They show on Today on the right days, and tick off with a star.</p>
+   <div>${R.map(r=>`<div class="entry"><span class="e-t">${esc(r.text)}<br><span class="small muted">${rWhen(r)} · ${rWeekCount(r)}/${rTarget(r)} this week</span></span><button class="icon-btn" data-act="regDel" data-id="${r.id}" aria-label="Delete regular job">${S.armed===r.id?"🗑️?":"✖️"}</button></div>`).join("")||`<p class="small muted">None yet.</p>`}</div>
+   <label class="label" for="regText">New regular job</label><input id="regText" placeholder="e.g. 📱 Post a TikTok">
+   <label class="label" for="regMode">How often?</label>
+   <select id="regMode" data-act-change="regMode"><option value="weekdays" ${S.rMode==="weekdays"?"selected":""}>Every weekday (Mon to Fri)</option><option value="daily" ${S.rMode==="daily"?"selected":""}>Every day</option><option value="w1" ${S.rMode==="w1"?"selected":""}>Once a week, any day</option><option value="w2" ${S.rMode==="w2"?"selected":""}>Twice a week, any day</option><option value="w3" ${S.rMode==="w3"?"selected":""}>Three times a week, any day</option><option value="pick" ${S.rMode==="pick"?"selected":""}>Pick the days</option></select>
+   ${S.rMode==="pick"?`<div class="daypick" role="group" aria-label="Days">${[1,2,3,4,5,6,0].map(d=>`<button class="${S.rDays.includes(d)?"on":""}" data-act="rDay" data-d="${d}" aria-pressed="${S.rDays.includes(d)}">${DAYN[d]}</button>`).join("")}</div>`:""}
+   <button class="btn primary" data-act="regAdd">Add regular job</button></section>`;
+}
+function viewMoney(){
+  const s=settings(),all=sums(()=>true),mk=todayKey().slice(0,7),mon=sums(e=>(e.date||"").startsWith(mk));
+  const pot=s.startupPot-all.expense,potPct=Math.max(0,Math.min(100,100*pot/s.startupPot));
+  const incPct=Math.min(100,100*mon.received/s.incomeGoal),earnPct=Math.min(100,100*mon.earned/s.incomeGoal);
+  const giftMax=Math.max(100,Math.ceil(mon.gift/100)*100),giftPct=Math.min(100,100*mon.gift/giftMax);
+  let h=`<section class="card"><h2>Barometers</h2><div class="baros">
+    <div class="baro"><div class="tube" role="img" aria-label="Start-up pot ${gbp(pot)} left"><i class="pot" style="height:${potPct}%"></i></div><div class="num">${gbp(pot)}</div><div class="cap">🧾 Start-up pot left of ${gbp(s.startupPot)}</div></div>
+    <div class="baro"><div class="tube" role="img" aria-label="Received this month ${gbp(mon.received)}"><i class="earn" style="height:${earnPct}%"></i><i class="inc" style="height:${incPct}%"></i></div><div class="num">${gbp(mon.received)}</div><div class="cap">🏦 Received this month of ${gbp(s.incomeGoal)}<br>✅ ${gbp(mon.earned)} earned</div></div>
+    <div class="baro"><div class="tube" role="img" aria-label="Gifts this month ${gbp(mon.gift)}"><i class="gift" style="height:${giftPct}%"></i></div><div class="num">${gbp(mon.gift)}</div><div class="cap">🎁 Gift value this month</div></div>
+  </div><div class="row small"><span class="pill money">💰 ${mon.sackN} money sacks${mon.sack?" · "+gbp(mon.sack)+" someday":""}</span><span class="pill">🌿 ${mon.bongN} bongs</span></div>
+  <div class="row"><button class="btn primary wide" data-act="moneyIn" data-t="received">🏦 Money in</button><button class="btn wide" data-act="moneyIn" data-t="expense">🧾 Money out</button><button class="btn wide" data-act="moneyIn" data-t="gift">🎁 A gift</button><button class="btn wide" data-act="artPayGo">🎨 Art money in</button></div></section>`;
+  const md=(S.day&&S.day.done||[]).filter(x=>{const q=S.quests[x.questId];return q&&q.money});
+  h+=`<section class="card"><div class="row between"><h3>💷 Money work today</h3>${md.length?'<span class="pill money">✅ Daily money Quest done</span>':'<span class="pill">Not yet today</span>'}</div>
+   ${md.length?`<div>${md.map((x,k)=>`<div class="entry"><span class="e-ic">${(S.quests[x.questId]||{}).icon||"💷"}</span><span class="e-t">${esc(x.text)}<br><span class="small muted">${esc((S.quests[x.questId]||{}).title||"")}</span></span>${ledgerList().some(e=>e.fromDone===x.at+":"+k)?'<span class="small muted">💰 added</span>':`<button class="btn" data-act="sackFor" data-k="${k}" aria-label="Add a money sack for this">+💰</button>`}</div>`).join("")}</div><p class="small muted">Tap +💰 to add a money sack: work that will pay one day.</p>`:`<p class="small muted">Tick off or chase any chunk on a 💷 Quest and it shows here.</p>`}</section>`;
+  const t=S.newType;
+  h+=`<section class="card" id="addMoneyCard"><h2>Add money</h2><div class="types" role="group" aria-label="Type">${Object.entries(TYPES).map(([k,v])=>`<button class="${t===k?"on":""}" data-act="type" data-t="${k}"><span>${v[0]}</span>${v[1]}</button>`).join("")}</div>
+   <p class="small muted">${{expense:"Money spent on starting the business. Comes out of the start-up pot.",earned:"Work done that will be paid. Counts when you've done the work.",received:"Money that has landed in your bank.",gift:"Value you received that isn't cash: a free course, a coffee.",sack:"Work towards something that will earn one day. Add a guess if you like.",bong:"A pipe dream. No £ needed, just a little puff of hope."}[t]}</p>
+   ${S.artPay&&t==="received"?`<p class="small"><b>🎨 Art payment.</b> Saving this makes the sun grow.</p>`:""}
+   <div class="grid2">${t!=="bong"?`<input id="mAmt" inputmode="decimal" placeholder="£ amount" aria-label="Amount in pounds">`:""}<input id="mDate" type="date" value="${todayKey()}" aria-label="Date"></div>
+   ${t==="bong"||t==="sack"?"":`<input id="mSource" placeholder="${t==="expense"?"Paid to (e.g. printer, Canva)":"From (e.g. Mid Yorks Expeditions)"}" aria-label="${t==="expense"?"Paid to":"From"}">`}
+   <input id="mNote" placeholder="What was it for?" aria-label="What it was for">
+   <button class="btn primary" data-act="addMoney">Add ${TYPES[t][0]}</button></section>`;
+  const list=ledgerList().slice(0,40);
+  h+=`<section class="card"><h3>Recent</h3><div>${list.map(e=>`<div class="entry"><span class="e-ic">${TYPES[e.type]?TYPES[e.type][0]:"•"}</span><span class="e-t">${esc(e.source?(e.type==="expense"?"To ":"From ")+e.source:(e.note||TYPES[e.type][1]))}<br><span class="small muted">${niceDate(e.date)}${e.source&&e.note?" · "+esc(e.note):""}</span></span><span class="e-a">${e.type==="bong"?"":(e.type==="expense"?"−":"")+gbp(e.amount)}</span><button class="icon-btn" data-act="delMoney" data-id="${e.id}" aria-label="Delete entry">${S.armed===e.id?"🗑️?":"✖️"}</button></div>`).join("")||`<p class="small muted">Nothing yet. Your first coffee someone buys you counts.</p>`}</div></section>`;
+  return h;
+}
+
+function viewBooks(){
+  const outs=Object.values(S.books).sort((a,b)=>(a.nextCall||"").localeCompare(b.nextCall||""));
+  let h=`<section class="card"><h2>Sale or return</h2><ol class="steps"><li>Leave 3 to 5 copies with a sticker inside each.</li><li>Both sign a one-page agreement. Take a shelf photo.</li><li>Mavis sets a call every 4 weeks.</li><li>Ask "how many sold?" and invoice for those only.</li><li>Nothing sold by the return date? Collect and try elsewhere.</li></ol></section>`;
+  h+=outs.map(o=>{
+    const withThem=(+o.copiesLeft||0)-(+o.sold||0)-(+o.returned||0),owed=((+o.sold||0)-(+o.paid||0))*(+o.payPerCopy||0),due=o.nextCall&&o.nextCall<=todayKey();
+    return`<section class="card"><div class="row between"><h3>📚 ${esc(o.name)}</h3>${due?'<span class="pill due">📞 Call due</span>':`<span class="pill">📞 ${niceDate(o.nextCall)}</span>`}</div>
+      ${o.contact||o.phone?`<p class="small">${esc(o.contact||"")}${o.phone?` · <span style="user-select:all">${esc(o.phone)}</span>`:""}</p>`:""}
+      <div class="stats"><div><b>${withThem}</b><span>with them</span></div><div><b>${+o.sold||0}</b><span>sold</span></div><div><b>${+o.paid||0}</b><span>paid for</span></div><div><b>${gbp(owed)}</b><span>owed to you</span></div></div>
+      <p class="small muted">Left ${niceDate(o.dateLeft)} · ${+o.copiesLeft||0} copies · ${gbp(o.payPerCopy)} to you per copy</p>
+      <div class="row"><button class="btn" data-act="bk" data-f="sold" data-id="${o.id}">+1 sold</button><button class="btn" data-act="bk" data-f="paid" data-id="${o.id}">+1 paid</button><button class="btn" data-act="bk" data-f="returned" data-id="${o.id}">+1 returned</button><button class="btn" data-act="bk" data-f="copiesLeft" data-id="${o.id}">+1 left with them</button></div>
+      <div class="row"><button class="btn primary" data-act="called" data-id="${o.id}">📞 I've called them</button><button class="btn ghost" data-act="delBook" data-id="${o.id}">${S.armed===o.id?"Tap again to delete":"Delete"}</button></div></section>`}).join("");
+  h+=`<section class="card"><h3>Add a shop</h3>
+    <input id="bName" placeholder="Shop name" aria-label="Shop name">
+    <div class="grid2"><input id="bContact" placeholder="Contact person" aria-label="Contact person"><input id="bPhone" placeholder="Phone" inputmode="tel" aria-label="Phone"></div>
+    <div class="grid2"><input id="bCopies" inputmode="numeric" placeholder="Copies left" aria-label="Copies left"><input id="bPay" inputmode="decimal" placeholder="£ to you per copy" aria-label="Pounds to you per copy"></div>
+    <label class="label" for="bDate">Date left</label><input id="bDate" type="date" value="${todayKey()}">
+    <button class="btn primary" data-act="addBook">Add shop</button></section>`;
+  return h;
+}
+
+function viewIdeas(){
+  const list=Object.values(S.ideas).sort((a,b)=>(b.at||0)-(a.at||0));
+  const qs=Object.values(S.quests).filter(q=>q.status!=="done").sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+  return`<section class="card"><h2>Catch it</h2><p class="small muted">One thing or lots. Put <b>each thing on its own line</b>, then choose where they go. The 💡 button catches things from any screen too.</p>
+    <textarea id="dump" style="min-height:130px" placeholder="Felt decorations for the fayre&#10;Check Canva subscription&#10;Ask about stall sharing"></textarea>
+    <label class="label" for="dumpTo">Put them in</label>
+    <select id="dumpTo"><option value="__ideas">💡 New ideas (one per line)</option><option value="__odd">📝 Odd jobs</option>${list.map(i=>`<option value="idea:${i.id}">💡 Chunks for idea: ${esc(i.text.slice(0,40))}</option>`).join("")}${qs.map(q=>`<option value="${q.id}">${q.icon||"💡"} Chunks for: ${esc(q.title)}</option>`).join("")}</select>
+    <button class="btn primary" data-act="dumpGo">Save</button></section>
+  <section class="card"><div class="row between"><h2>Your ideas</h2><span class="small muted">${list.length}</span></div>
+    <div>${list.map(i=>`<div class="idea"><p><b>${esc(i.text)}</b><br><span class="small muted">${niceDate(keyOf(new Date(i.at||Date.now())))}</span></p>
+      <label class="label" for="in-${i.id}">Research and notes</label><textarea id="in-${i.id}" data-idea="${i.id}" placeholder="Links, prices, who to ask, what you found">${esc(i.notes||"")}</textarea>
+      <span class="label">Chunks for later</span>
+      <div>${(i.chunks||[]).map(c=>`<div class="chunk ${c.done?"is-done":""}"><button class="icon-btn" data-act="ideaTick" data-id="${i.id}" data-c="${c.id}" aria-label="${c.done?"Mark not done":"Mark done"}">${c.done?"✅":"⬜"}</button><div class="ct">${esc(c.text)}</div><div class="tools"><button class="icon-btn" data-act="ideaDelChunk" data-id="${i.id}" data-c="${c.id}" aria-label="Delete chunk">${S.armed===c.id?"🗑️?":"✖️"}</button></div></div>`).join("")}</div>
+      <div class="row"><input id="ic-${i.id}" placeholder="Add a chunk for this idea" aria-label="New chunk for this idea"><button class="btn" data-act="ideaChunk" data-id="${i.id}">Add</button></div>
+      <div class="row"><button class="btn" data-act="ideaQuest" data-id="${i.id}">🗺️ Make it a Quest</button><button class="btn ghost" data-act="delIdea" data-id="${i.id}">${S.armed===i.id?"Tap again to delete":"Delete"}</button></div></div>`).join("")||`<p class="small muted">No ideas saved yet.</p>`}</div></section>`;
+}
+function saveIdea(text){const i={id:uid("i"),text,notes:"",at:Date.now()};S.ideas[i.id]=i;return save("ideas/"+i.id,i)}
+function viewMore(){
+  const s=settings();
+  const liked=REWARDS.filter(r=>s.likes.includes(r.id)),dis=REWARDS.filter(r=>s.dislikes.includes(r.id));
+  return`<section class="card"><h2>Mavis's filing rule</h2>
+   <p>Everything lives in <b>iCloud Drive › Mavis</b>, in these folders:</p>
+   <ol class="steps"><li><b>Brainkind</b></li><li><b>Book</b> (Company of Smiles)</li><li><b>Take Action</b></li><li><b>Money</b> (invoices, receipts)</li><li><b>Admin</b></li><li><b>Ideas</b></li><li><b>Archive</b></li></ol>
+   <p>Name every file: <b>date, Quest, what, version</b></p>
+   <div class="block">2026-09-29 Book SOR agreement Acomb v1</div>
+   <p class="small muted">Date first means files sort themselves. Never "final". Just go up a version.</p></section>
+  <section class="card"><h2>🏁 Finished Quest summaries</h2><p class="small">Save them all as one Word file into <b>iCloud Drive › Mavis › Archive</b>. You can read it any time in Pages, with or without Claude.</p>
+   <p class="small muted">${Object.values(S.quests).filter(q=>q.summary).length} summaries written so far.</p>
+   <button class="btn primary" data-act="sumSaveAll">⬇️ Save all summaries (Word)</button></section>
+  <section class="card"><h2>Your week</h2><div class="stack small">
+   <p>🏊 Swim: Mon and Fri, 6:45 to 10:00</p><p>🌳 National Trust: Fri, 10:00 to 13:00</p><p>💼 Business time: Mon to Fri, 9 to 5 around those</p><p>🏥 Brainkind shifts: check Dayforce each Sunday</p><p>🥕 Oddbox: Wednesday morning, then menu plan</p><p>🌙 8pm: Mavis sends tomorrow morning's Quests</p></div></section>
+  <section class="card"><h2>Experiment settings</h2>
+   <label class="label" for="setMins">Daily focus target (minutes)</label><input id="setMins" type="number" min="20" step="20" value="${s.dailyTargetMins}" data-setting="dailyTargetMins">
+   <label class="label" for="setGoal">Monthly income goal (£)</label><input id="setGoal" type="number" min="0" step="100" value="${s.incomeGoal}" data-setting="incomeGoal">
+   <label class="label" for="setPot">Start-up pot (£)</label><input id="setPot" type="number" min="0" step="50" value="${s.startupPot}" data-setting="startupPot"></section>
+  <section class="card"><h2>Your treats</h2><p class="small muted">${liked.length} loved, ${dis.length} not for you. Mavis leaves out the ones you say no to.</p>
+   ${dis.length?`<div class="stack small">${dis.map(r=>`<div class="row between"><span>👎 ${esc(r.title)}</span><button class="btn ghost" data-act="undislike" data-id="${r.id}">Bring back</button></div>`).join("")}</div>`:""}
+   <button class="btn" data-act="treatNow">🎁 Show me a treat</button></section>
+  <section class="card"><h2>Put Mavis on your Home Screen</h2><ol class="steps"><li>Open this page in Safari on your iPhone.</li><li>Tap the Share button.</li><li>Tap "Add to Home Screen".</li></ol></section>
+  <section class="card"><h2>Coming next</h2><p class="small">Ask Claude for any of these: people you've met, how-to guides, menu planner, Christmas fayre planner.</p></section>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(drag){pendingRender=true;return}
+  const ae=document.activeElement;
+  if(ae&&$("#view").contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.value){pendingRender=true;return}
+  pendingRender=false;
+  $("#date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  $("#nav").innerHTML=TABS.map(([k,i,l])=>`<button class="tab ${S.tab===k?"on":""}" data-act="tab" data-tab="${k}" aria-current="${S.tab===k?"page":"false"}"><span aria-hidden="true">${i}</span>${l}</button>`).join("");
+  if(S.dbOk===false){$("#view").innerHTML=`<div class="card"><h2>Mavis can't open her notebook here</h2><p>Open Mavis from the Claude app or claude.ai while you're signed in, and your Quests will appear.</p></div>`;say("I can't reach my notebook in this view, love.");return}
+  if(!S.ready){return}
+  $("#fab").hidden=S.tab==="ideas"||!$("#sheet").hidden;
+  $(".say").hidden=S.tab==="today";
+  $("#view").innerHTML=`<div class="stack" style="gap:18px">${({today:viewToday,quests:viewQuests,ideas:viewIdeas,money:viewMoney,books:viewBooks,more:viewMore})[S.tab]()}</div>`;
+  if(S.tab!=="today"&&!S.mavisLocked){const el=$("#mavis");if(el)el.textContent=S.mavis||defaultLine()}
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender)render()},50));
+
+/* ---------- actions ---------- */
+function celebrate(q){
+  const lines=["Lovely. That's one done.","Off the list it goes. Well done.","There you are. Small steps add up.","Well done. Next one's waiting when you are."];
+  const n=nextChunk(q);
+  return lines[Math.floor(Math.random()*lines.length)]+(n?" Next: "+n.text+".":"");
+}
+function tickChunk(qid,cid,from){
+  const q=clone(S.quests[qid]);if(!q)return;const c=(q.chunks||[]).find(x=>x.id===cid);if(!c)return;
+  c.done=!c.done;c.doneAt=c.done?Date.now():null;saveQ(q);if(c.done)S.oddPrompt=true;
+  if(c.done){const d=day();d.done=(d.done||[]).concat([{text:c.text,questId:qid,at:Date.now()}]).slice(-60);saveDay(d);
+    if(!nextChunk(q)){say("You finished every chunk of "+q.title+"! That's the bit you find hardest, and you did it. Here's a proper treat.");S.showReward=pickReward();S.mavisLocked=true}
+    else{say(celebrate(q));S.mavisLocked=true}
+    burst(nextChunk(q)?"Chunk done!":"Quest complete!")}
+  render();setTimeout(()=>{S.mavisLocked=false},8000);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act,qid=b.dataset.q,cid=b.dataset.c,id=b.dataset.id;
+  if(a!=="delChunk"&&a!=="delQuest"&&a!=="delMoney"&&a!=="delBook"&&a!=="regDel")S.armed=null;
+  if(b.dataset.longpressed){delete b.dataset.longpressed;return}
+  switch(a){
+  case"barQuest":saveSettings({focusId:id});S.tab="quests";S.openQ=id;S.field=null;S.mavis=null;ls.set("mavis.tab","quests");render();window.scrollTo(0,0);break;
+  case"startHere":workOn(qid);break;
+  case"homeBack":S.todayFocus=false;render();window.scrollTo(0,0);break;
+  case"oddToggle":S.oddOpen=!S.oddOpen;S.oddPrompt=false;render();break;
+  case"oddGo":S.todayFocus=false;S.oddOpen=true;S.oddPrompt=false;render();setTimeout(()=>{const x=$("#oddBar");x&&x.scrollIntoView({block:"start"})},60);break;
+  case"odWork":workOn(qid);break;
+  case"odLater":S.laterFor={kind:b.dataset.k,qid,cid:cid||""};S.laterDate=false;render();window.scrollTo(0,0);break;
+  case"laterCancel":S.laterFor=null;S.laterDate=false;render();break;
+  case"laterPick":{const L=S.laterFor;if(!L)break;const m=b.dataset.m,until=m==="h1"?Date.now()+3600e3:m==="h4"?Date.now()+4*3600e3:m==="d1"?at9(1):at9(7);setSnooze(L,until);S.laterFor=null;toast("Okay. I'll bring it back "+whenText(until)+".");render();break}
+  case"laterRemove":{const L=S.laterFor;if(!L)break;setDue(L,"");S.laterFor=null;toast("Target date removed. It's not overdue any more.");render();break}
+  case"laterReset":S.laterDate=true;render();setTimeout(()=>{const x=$("#laterDateIn");x&&x.focus()},50);break;
+  case"laterSaveDate":{const L=S.laterFor,x=$("#laterDateIn"),v=x&&x.value;if(!L||!v){toast("Pick a date first.");break}setDue(L,v);S.laterFor=null;S.laterDate=false;toast("New target date: "+niceDate(v)+".");render();break}
+  case"daisyAdd":{const ar=clone(art());ar.daisies=ar.daisies||[];ar.artPayments=ar.artPayments||0;const d=makeDaisy(ar.daisies);ar.daisies.push(d);S.art=ar;save("lists/artfield",ar);S.newDaisy=d.id;setTimeout(()=>{S.newDaisy=null},1500);toast("🌼 A new daisy for your finished art.");render();break}
+  case"artPayGo":S.newType="received";S.artPay=true;S.tab="money";ls.set("mavis.tab","money");S.mavis=null;render();window.scrollTo(0,0);setTimeout(()=>{const c=$("#addMoneyCard");c&&c.scrollIntoView({block:"start"});const x=$("#mAmt");x&&x.focus()},80);break;
+  case"apptToggle":{const q=clone(S.quests[qid]),c=(q.chunks||[]).find(x=>x.id===cid);if(c){c.appt=!c.appt;saveQ(q);render()}break}
+  case"openQuest":S.openQ=id;S.field=null;S.mavisLocked=false;render();window.scrollTo(0,0);break;
+  case"questBack":S.openQ=null;S.field=null;render();window.scrollTo(0,0);break;
+  case"qSec":S.qSec[b.dataset.k]=!S.qSec[b.dataset.k];render();break;
+  case"newQuest":S.newQ=true;S.newIcon="";S.newName="";render();window.scrollTo(0,0);break;
+  case"newCancel":S.newQ=false;render();break;
+  case"saveNewQuest":{const t=$("#newQuestName"),v=t?t.value.trim():"";if(!S.newIcon){toast("Choose an icon first.");break}if(!v){toast("Give your Quest a name.");break}
+    const open=openQs().length,q={id:uid("q"),title:v,icon:S.newIcon,status:open<3?"open":"parked",order:Date.now(),chunks:[],start:"",breadcrumb:"",money:false,hard:false,fun:false,minutes:0,createdAt:Date.now()};
+    t.blur();saveQ(q);S.newQ=false;S.newName="";S.newIcon="";S.openQ=q.id;S.field={qid:q.id,key:"chunks"};render();setTimeout(()=>{const i=$("#addChunk-"+q.id);i&&i.focus()},80);break}
+  case"fieldOpen":S.field={qid,key:b.dataset.k};if(b.dataset.k==="date")S.dkind=(S.quests[qid]||{}).dateKind||"deadline";S.askWait=null;S.tools=null;render();window.scrollTo(0,0);break;
+  case"dkind":S.dkind=b.dataset.v;document.querySelectorAll(".dk button").forEach(x=>{const on=x.dataset.v===S.dkind;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});break;
+  case"fieldBack":S.field=null;S.askWait=null;S.tools=null;render();window.scrollTo(0,0);break;
+  case"fieldSave":{const q=clone(S.quests[qid]);if(!q.id)break;const k=b.dataset.k,g=s=>{const x=$(s);return x?x.value.trim():""};
+    if(k==="name"){const v=g("#fld-name");if(!v){toast("Give it a name first.");break}q.title=v}
+    else if(k==="start")q.start=g("#fld-start");
+    else if(k==="crumb")q.breadcrumb=g("#fld-crumb");
+    else if(k==="date"){q.date=g("#fld-date");q.dateKind=S.dkind||"deadline";delete q.dateSnooze}
+    saveQ(q);S.field=null;toast("Saved");render();window.scrollTo(0,0);break}
+  case"dateClear":{const q=clone(S.quests[qid]);if(!q.id)break;q.date="";delete q.dateSnooze;saveQ(q);S.field=null;toast("Date removed.");render();break}
+  case"qIcon":{const q=clone(S.quests[qid]);if(!q.id)break;const x=$("#fld-name"),v=x?x.value.trim():"";if(v)q.title=v;q.icon=b.dataset.i;saveQ(q);S.field=null;render();window.scrollTo(0,0);break}
+  case"qWaitSet":{const q=clone(S.quests[qid]);if(!q.id)break;const note=($("#fld-wnote")||{value:""}).value.trim(),d=($("#fld-wdate")||{value:""}).value;
+    if(!note){toast("Who or what are you waiting on?");break}if(!d){toast("Pick a check-in date.");break}
+    q.waiting={note,until:new Date(d+"T09:00:00").getTime(),since:Date.now()};if(!q.prevStatus||q.status==="open")q.prevStatus=q.status||"parked";q.status="parked";q.order=Date.now();
+    saveQ(q);S.field=null;S.openQ=null;toast("Parked. I'll remind you on "+niceDate(d)+".");render();break}
+  case"qWaitClear":case"qWaitDone":{const q=clone(S.quests[qid]);if(!q.id)break;const was=q.prevStatus;delete q.waiting;delete q.prevStatus;q.status=(was==="open"&&openQs().length<3)?"open":"parked";q.order=Date.now();saveQ(q);if(b.dataset.key)answer(b.dataset.key);S.field=null;toast(q.status==="open"?"Back on your open Quests.":"Back in Parked. Open it when you're ready.");render();break}
+  case"qWaitSnooze":{const q=clone(S.quests[qid]);if(!q.id||!q.waiting)break;q.waiting=Object.assign({},q.waiting,{until:at9(1)});saveQ(q);toast("I'll ask again tomorrow at 9.");render();break}
+  case"tab":if(b.dataset.tab==="quests"){S.openQ=null;S.field=null;S.newQ=false}S.tab=b.dataset.tab;ls.set("mavis.tab",S.tab);S.mavisLocked=false;S.mavis=null;window.scrollTo(0,0);render();break;
+  case"focus":saveSettings({focusId:id});S.mavis=null;render();break;
+  case"focusGo":saveSettings({focusId:id});S.todayFocus=true;S.openQ=null;S.field=null;S.tab="today";S.mavis=null;render();window.scrollTo(0,0);break;
+  case"start":startTimer(qid);break;
+  case"stop":S.askCrumb=true;render();setTimeout(()=>{const t=$("#crumbIn");t&&t.focus()},50);break;
+  case"saveCrumb":{const t=$("#crumbIn"),q=clone(S.quests[qid]);if(q&&t){q.breadcrumb=t.value.trim();saveQ(q)}const m=stopTimer();S.askCrumb=false;t&&t.blur();say(m?"Saved. "+m+" minutes logged. Your breadcrumb will be waiting next time.":"Saved. Your breadcrumb will be waiting next time.");S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"chunkDone":tickChunk(qid,cid);break;
+  case"oddAdd":{const t=$("#oddIn"),v=t.value.trim();if(!v)break;addOdd([v]);t.value="";render();setTimeout(()=>{const x=$("#oddIn");x&&x.focus()},50);break}
+  case"oddTick":{const it=clone({a:oddItems()}).a,x=it.find(o=>o.id===id);if(!x)break;x.done=!x.done;x.doneAt=x.done?Date.now():null;S.oddPrompt=false;saveOdd(it);
+    if(x.done){const d=day();d.done=(d.done||[]).concat([{text:x.text,questId:"",at:Date.now()}]).slice(-60);saveDay(d);say("Odd job done. They add up, you know.");burst("Job done!");S.mavisLocked=true;setTimeout(()=>{S.mavisLocked=false},6000)}render();break}
+  case"oddDel":if(S.armed!==id){S.armed=id;render();break}S.armed=null;saveOdd(oddItems().filter(o=>o.id!==id));render();break;
+  case"oddClear":saveOdd(oddItems().filter(o=>!o.done));render();break;
+  case"capOdd":{const v=$("#capText").value.trim();if(!v){toast("Type the job first.");break}addOdd([v]);$("#capText").value="";$("#sheet").hidden=true;$("#scrim").hidden=true;$("#capText").blur();$("#fab").hidden=S.tab==="ideas";toast("Added to Odd jobs. Back to it!");render();break}
+  case"burner":{S.todayFocus=false;const q=clone(S.quests[qid]);q.status="hold";q.order=Date.now();saveQ(q);const o=otherOpen(q)||openQs().find(x=>x.id!==qid);if(o)saveSettings({focusId:o.id});say(q.title+" is on the back burner, safe and sound. You now have room to open another Quest when you're ready.");S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"ideaChunk":{const t=$("#ic-"+id),v=t&&t.value.trim();if(!v)break;const i=clone(S.ideas[id]);i.chunks=(i.chunks||[]).concat([{id:uid("c"),text:v,done:false,feel:"meh"}]);S.ideas[id]=i;save("ideas/"+id,i);t.value="";render();setTimeout(()=>{const x=$("#ic-"+id);x&&x.focus()},50);break}
+  case"ideaTick":{const i=clone(S.ideas[id]),c=(i.chunks||[]).find(x=>x.id===cid);if(c){c.done=!c.done;S.ideas[id]=i;save("ideas/"+id,i);render()}break}
+  case"ideaDelChunk":if(S.armed!==cid){S.armed=cid;render();break}{const i=clone(S.ideas[id]);i.chunks=(i.chunks||[]).filter(x=>x.id!==cid);S.armed=null;S.ideas[id]=i;save("ideas/"+id,i);render();break}
+  case"capOpen":$("#sheet").hidden=false;$("#scrim").hidden=false;$("#fab").hidden=true;setTimeout(()=>$("#capText").focus(),50);break;
+  case"capClose":$("#sheet").hidden=true;$("#scrim").hidden=true;$("#capText").blur();$("#fab").hidden=S.tab==="ideas";break;
+  case"capSave":{const v=$("#capText").value.trim();if(!v){toast("Type your idea first.");break}saveIdea(v);$("#capText").value="";$("#sheet").hidden=true;$("#scrim").hidden=true;$("#capText").blur();$("#fab").hidden=S.tab==="ideas";toast("Saved in Ideas. Back to it!");render();break}
+  case"addIdea":{const t=$("#ideaText"),v=t.value.trim();if(!v){toast("Type your idea first.");break}t.value="";t.blur();saveIdea(v);toast("Idea saved.");render();break}
+  case"dumpGo":{const t=$("#dump"),lines=t.value.split(/\n+/).map(x=>x.replace(/^[\s•*\-]+/,"").trim()).filter(Boolean),to=$("#dumpTo").value;if(!lines.length){toast("Type at least one line first.");break}
+    if(to.startsWith("idea:")){const i=clone(S.ideas[to.slice(5)]);i.chunks=(i.chunks||[]).concat(lines.map((l,k)=>({id:uid("c")+k,text:l,done:false,feel:"meh"})));S.ideas[i.id]=i;save("ideas/"+i.id,i);toast(lines.length+" chunks added to your idea.")}
+    else if(to==="__odd"){addOdd(lines);toast((lines.length===1?"Odd job":lines.length+" odd jobs")+" added. They're on Today.")}
+    else if(to==="__ideas"){lines.forEach((l,k)=>{const i={id:uid("i")+k,text:l,notes:"",at:Date.now()+k};S.ideas[i.id]=i;save("ideas/"+i.id,i)});toast(lines.length===1?"Idea saved.":lines.length+" ideas saved.")}
+    else{const q=clone(S.quests[to]);q.chunks=(q.chunks||[]).concat(lines.map((l,k)=>{const nc=newChunk(l);nc.id=uid("c")+k;return nc}));saveQ(q);toast(lines.length+" chunks added to "+q.title+".");say("Lovely. Pop into Quests to put them in order and rate them fun or yucky.");S.mavisLocked=true;setTimeout(()=>{S.mavisLocked=false},8000)}
+    t.value="";t.blur();render();break}
+  case"ideaQuest":{const i=S.ideas[id];if(!i)break;const q={id:uid("q"),title:i.text.length>60?i.text.slice(0,57)+"...":i.text,icon:"💡",status:"parked",order:Date.now(),chunks:clone(i.chunks||[]),start:(i.text.length>60?i.text+"\n":"")+(i.notes||""),breadcrumb:"",money:false,hard:false,fun:false,minutes:0,createdAt:Date.now()};
+    saveQ(q);delete S.ideas[id];save("ideas/"+id,null);S.tab="quests";S.openQ=q.id;say("It's a Quest now, parked for later. What's its first small chunk?");S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"delIdea":if(S.armed!==id){S.armed=id;render();break}S.armed=null;delete S.ideas[id];save("ideas/"+id,null);render();break;
+  case"editQ":S.tab="quests";S.openQ=id;S.field={qid:id,key:"start"};ls.set("mavis.tab","quests");render();window.scrollTo(0,0);break;
+  case"waitAsk":S.askWait=cid;S.tools=null;render();setTimeout(()=>{const x=$("#waitNote");x&&x.focus()},60);break;
+  case"waitCancel":S.askWait=null;render();break;
+  case"waitSet":{const q=clone(S.quests[qid]),c=q.chunks.find(x=>x.id===cid),w=$("#waitWhen").value,note=$("#waitNote").value.trim()||c.text;
+    const until=w==="h3"?Date.now()+3*3600e3:at9(+w.slice(1));
+    c.waiting={note,until,since:Date.now()};saveQ(q);S.askWait=null;
+    const d=day();d.done=(d.done||[]).concat([{text:"Chased: "+note,questId:qid,at:Date.now()}]).slice(-60);saveDay(d);
+    const o=otherOpen(q);if(o)saveSettings({focusId:o.id});
+    say("Good. You've done your part. I'll remind you "+whenText(until)+"."+(o?" Meanwhile, let's do "+o.title+".":""));S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"waitSnooze":{const q=clone(S.quests[qid]),c=q.chunks.find(x=>x.id===cid);c.waiting=Object.assign({},c.waiting,{until:at9(1)});saveQ(q);answer(b.dataset.key||"");toast("I'll ask again tomorrow at 9.");render();break}
+  case"waitDone":{const q=clone(S.quests[qid]),c=q.chunks.find(x=>x.id===cid);c.waiting=null;c.done=false;saveQ(q);saveSettings({focusId:qid});tickChunk(qid,cid);break}
+  case"tickChunk":tickChunk(qid,cid);break;
+  case"tools":S.tools=S.tools===cid?null:cid;S.askWait=null;render();break;
+  case"showDone":S.showDone[qid]=!S.showDone[qid];render();break;
+  case"dueClear":{const q=clone(S.quests[qid]),c=q.chunks.find(x=>x.id===cid);if(c){delete c.due;delete c.time;c.noParse=true;saveQ(q);render()}break}
+  case"waitList":S.waitOpen=!S.waitOpen;render();break;
+  case"promptNoted":answer(b.dataset.key);render();break;
+  case"promptLater":S.later=(S.later||[]).concat([b.dataset.key]);render();break;
+  case"fixedDone":{const d=day();d.answered=(d.answered||[]).concat([b.dataset.key]).slice(-80);d.done=(d.done||[]).concat([{text:b.dataset.text,questId:"",at:Date.now()}]).slice(-60);saveDay(d);burst("Done!");render();break}
+  case"dueGo":answer(b.dataset.key);workOn(qid);break;
+  case"sumGo":S.tab="quests";S.openQ=qid;ls.set("mavis.tab","quests");render();setTimeout(()=>{const t=$("#sd-"+qid);if(t){t.scrollIntoView({block:"center"})}},80);break;
+  case"sumSkip":{const q=clone(S.quests[qid]);q.noSummary=true;saveQ(q);render();break}
+  case"sumOut":{S.sumDraft[qid]=Object.assign({},S.sumDraft[qid]||{},{outcome:b.dataset.o});render();break}
+  case"sumEdit":S.sumEdit=qid;S.sumDraft[qid]={};render();break;
+  case"sumCancel":S.sumEdit=null;S.sumDraft[qid]={};render();break;
+  case"sumDone":{const q=clone(S.quests[qid]),m=Object.assign({},q.summary||{},S.sumDraft[qid]||{});["decision","facts","did","next"].forEach(k=>{const t=$(`[data-sum="${k}"][data-q="${qid}"]`);if(t)m[k]=t.value.trim()});
+    if(!m.outcome){toast("Choose how it ended first.");break}
+    m.at=Date.now();q.summary=m;saveQ(q);S.sumDraft[qid]={};S.sumEdit=null;document.activeElement&&document.activeElement.blur();burst("Filed!");say("Summary saved. Tap Save to Files to keep a Word copy in iCloud Drive › Mavis › Archive.");S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"sumSave1":exportSummaries([S.quests[qid]]);break;
+  case"sumSaveAll":{const L=Object.values(S.quests).filter(q=>q.summary).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));if(!L.length){toast("No summaries written yet.");break}exportSummaries(L);break}
+  case"mergeAsk":S.merge=S.merge===qid?null:qid;render();break;
+  case"mergeCancel":S.merge=null;S.field=null;render();break;
+  case"mergeGo":{const src=S.quests[qid],to=$("#mergeTo")&&$("#mergeTo").value,t=clone(S.quests[to]);if(!src||!t.id){toast("Choose a Quest to move into.");break}
+    const moving=clone(src.chunks||[]).filter(c=>!c.done);t.chunks=(t.chunks||[]).concat(moving);
+    const notes=[src.start,src.breadcrumb].filter(Boolean).join("\n");if(notes)t.start=((t.start||"")+"\n\nFrom "+src.title+":\n"+notes).trim();
+    t.minutes=(t.minutes||0)+(src.minutes||0);saveQ(t);delete S.quests[qid];save("quests/"+qid,null);S.merge=null;S.field=null;S.openQ=t.id;
+    say(moving.length+(moving.length===1?" chunk":" chunks")+" moved into "+t.title+". "+src.title+" is gone.");S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"iconsToggle":S.iconsOpen=!S.iconsOpen;render();break;
+  case"regsToggle":S.regsOpen=!S.regsOpen;render();break;
+  case"rDay":{const d=+b.dataset.d;S.rDays=S.rDays.includes(d)?S.rDays.filter(x=>x!==d):S.rDays.concat([d]);render();break}
+  case"regAdd":{const t=$("#regText"),v=t&&t.value.trim();if(!v){toast("Name the job first.");break}const m=S.rMode;
+    const r={id:uid("r"),text:v,log:[]};if(m==="weekdays"){r.mode="days";r.days=[1,2,3,4,5]}else if(m==="daily"){r.mode="days";r.days=[0,1,2,3,4,5,6]}else if(m==="pick"){if(!S.rDays.length){toast("Pick at least one day.");break}r.mode="days";r.days=S.rDays.slice()}else{r.mode="week";r.per=+m.slice(1)}
+    saveRoutines(routines().concat([r]));t.value="";t.blur();toast("Added. It'll show on Today.");render();break}
+  case"regDel":if(S.armed!==id){S.armed=id;render();break}S.armed=null;saveRoutines(routines().filter(r=>r.id!==id));render();break;
+  case"regTick":{const R=clone({a:routines()}).a,r=R.find(x=>x.id===id);if(!r)break;const k=todayKey();
+    if((r.log||[]).includes(k))r.log=r.log.filter(x=>x!==k);else{r.log=(r.log||[]).concat([k]).slice(-120);const d=day();d.done=(d.done||[]).concat([{text:r.text,questId:"",at:Date.now()}]).slice(-60);saveDay(d);const n=(r.log||[]).filter(x=>x>=weekStart()).length;burst(n>=rTarget(r)?"Week's target met!":"Done!")}
+    saveRoutines(R);render();break}
+  case"finishQuest":{S.todayFocus=false;const q=clone(S.quests[qid]);q.status="done";q.finishedAt=Date.now();saveQ(q);S.showReward=pickReward();burst("Quest finished!");say("Finished! "+q.title+" is done and dusted. I'm proud of you. When you're ready, a short summary before I file it.");S.mavisLocked=true;render();break}
+  case"backToIt":{S.onBreak=false;S.showReward=null;const f=focusQuest();if(f)startTimer(f.id);else render();break}
+  case"endBreak":S.onBreak=false;S.showReward=null;say("Right you are. Everything's saved for next time.");render();break;
+  case"like":{const s=settings();if(!s.likes.includes(id))saveSettings({likes:s.likes.concat([id])});toast("Noted. More like this.");break}
+  case"dislike":{const s=settings();if(!s.dislikes.includes(id))saveSettings({dislikes:s.dislikes.concat([id])});S.showReward=pickReward();toast("Fair enough. I won't show that again.");render();break}
+  case"undislike":{const s=settings();saveSettings({dislikes:s.dislikes.filter(x=>x!==id)});render();break}
+  case"another":S.showReward=pickReward();render();break;
+  case"treatNow":S.showReward=pickReward();S.tab="today";render();window.scrollTo(0,0);break;
+  case"wash":saveSettings({laundry:{start:new Date().toISOString()}});say("Wash is on. I'll tell you when it wants hanging out.");render();break;
+  case"hung":saveSettings({laundry:Object.assign({},settings().laundry,{hung:new Date().toISOString()})});toast("Hung out. Fold it tomorrow.");render();break;
+  case"folded":case"laundryClear":saveSettings({laundry:null});if(a==="folded")toast("Laundry done. Lovely.");render();break;
+  case"toggleQ":S.openQ=id;render();break;
+  case"icon":{const x=$("#newQuestName");if(x)S.newName=x.value;S.newIcon=b.dataset.i;render();break}
+  case"addQuest":{const t=$("#newQuest"),v=t.value.trim();if(!v){toast("Give your Quest a name first.");break}
+    const open=openQs().length,q={id:uid("q"),title:v,icon:S.newIcon,status:open<3?"open":"parked",order:Date.now(),chunks:[],start:"",breadcrumb:"",money:false,hard:false,fun:false,minutes:0,createdAt:Date.now()};
+    t.value="";t.blur();saveQ(q);S.openQ=q.id;say("Lovely. Now break "+v+" into small chunks. What's the very first tiny step?");S.mavisLocked=true;render();setTimeout(()=>{const i=$("#addChunk-"+q.id);i&&i.focus()},80);break}
+  case"addChunk":{const t=$("#addChunk-"+qid),v=t&&t.value.trim();if(!v)break;const q=clone(S.quests[qid]);const nc=newChunk(v);q.chunks=(q.chunks||[]).concat([nc]);t.value="";saveQ(q);S.openQ=qid;if(nc.due)toast("📅 I will remind you the day before and that morning.");render();setTimeout(()=>{const i=$("#addChunk-"+qid);i&&i.focus()},50);break}
+  case"feel":{const q=clone(S.quests[qid]),c=q.chunks.find(x=>x.id===cid),o=["meh","fun","yucky"];c.feel=o[(o.indexOf(c.feel||"meh")+1)%3];saveQ(q);render();break}
+  case"up":{const q=clone(S.quests[qid]),i=q.chunks.findIndex(x=>x.id===cid);if(i>0){[q.chunks[i-1],q.chunks[i]]=[q.chunks[i],q.chunks[i-1]];saveQ(q);render()}break}
+  case"delChunk":if(S.armed!==cid){S.armed=cid;render();break}{const q=clone(S.quests[qid]);q.chunks=q.chunks.filter(x=>x.id!==cid);S.armed=null;saveQ(q);render();break}
+  case"flag":{const q=clone(S.quests[qid]),f=b.dataset.f;q[f]=!q[f];saveQ(q);render();break}
+  case"status":{const st=b.dataset.s;if(st==="open"&&openQs().length>=3){toast("Three Quests are already open. Park one first.");break}
+    const q=clone(S.quests[qid]);q.status=st;q.order=Date.now();if(st==="open"){delete q.waiting;delete q.prevStatus}if(st==="done")q.finishedAt=Date.now();saveQ(q);if(st==="parked"||st==="hold"){S.openQ=null;S.field=null;S.todayFocus=false}if(st==="done"){S.showReward=pickReward();burst("Quest finished!");say("Finished! Well done, love. Jot a short summary below so you know what you decided.")}render();break}
+  case"delQuest":if(S.armed!==qid){S.armed=qid;render();break}S.armed=null;delete S.quests[qid];save("quests/"+qid,null);S.openQ=null;S.field=null;render();break;
+  case"type":S.newType=b.dataset.t;S.artPay=false;render();break;
+  case"moneyIn":S.newType=b.dataset.t;S.artPay=false;render();setTimeout(()=>{const c=$("#addMoneyCard");c&&c.scrollIntoView({block:"start"});const a=$("#mAmt");a&&a.focus()},60);break;
+  case"sackFor":{const md=(S.day&&S.day.done||[]).filter(x=>{const q=S.quests[x.questId];return q&&q.money}),x=md[+b.dataset.k];if(!x)break;
+    const e={id:uid("m"),type:"sack",amount:0,source:"",note:(S.quests[x.questId]||{}).title+": "+x.text,date:todayKey(),at:Date.now(),fromDone:x.at+":"+b.dataset.k};S.ledger[e.id]=e;save("ledger/"+e.id,e);toast("💰 Money sack added.");render();break}
+  case"addMoney":{const t=S.newType,amtEl=$("#mAmt"),amt=amtEl?parseFloat(String(amtEl.value).replace(/[£,]/g,"")):0;
+    if(t!=="bong"&&t!=="sack"&&!(amt>0)){toast("Pop in an amount in pounds.");break}
+    const e={id:uid("m"),type:t,amount:isNaN(amt)?0:amt,source:($("#mSource")?$("#mSource").value.trim():""),note:$("#mNote").value.trim(),date:$("#mDate").value||todayKey(),at:Date.now()};
+    const isArt=S.artPay&&t==="received";if(isArt)e.art=true;
+    S.ledger[e.id]=e;save("ledger/"+e.id,e);document.activeElement&&document.activeElement.blur();
+    if(isArt){const ar=clone(art());ar.daisies=ar.daisies||[];ar.artPayments=(ar.artPayments||0)+1;S.art=ar;save("lists/artfield",ar);S.artPay=false;sunFlash(ar.artPayments-1,ar.artPayments)}
+    say({expense:"Noted. Spending to start a business is part of it.",earned:"Earned! Now let's make sure it lands.",received:"Money in the bank. Lovely.",gift:"That counts. Value is coming in.",sack:"A money sack. Future you will thank you.",bong:"Bong! A lovely pipe dream, noted."}[t]);S.mavisLocked=true;render();setTimeout(()=>{S.mavisLocked=false},8000);break}
+  case"delMoney":if(S.armed!==id){S.armed=id;render();break}S.armed=null;delete S.ledger[id];save("ledger/"+id,null);render();break;
+  case"addBook":{const n=$("#bName").value.trim();if(!n){toast("Add the shop's name.");break}
+    const dl=$("#bDate").value||todayKey(),o={id:uid("b"),name:n,contact:$("#bContact").value.trim(),phone:$("#bPhone").value.trim(),copiesLeft:parseInt($("#bCopies").value,10)||0,payPerCopy:parseFloat($("#bPay").value)||0,sold:0,paid:0,returned:0,dateLeft:dl,nextCall:addDays(dl,28)};
+    S.books[o.id]=o;save("books/"+o.id,o);document.activeElement&&document.activeElement.blur();say("Added. I'll remind you to ring them on "+niceDate(o.nextCall)+".");render();break}
+  case"bk":{const o=clone(S.books[id]),f=b.dataset.f;o[f]=(+o[f]||0)+1;if(f==="paid"&&o.payPerCopy){const e={id:uid("m"),type:"received",amount:o.payPerCopy,note:"Book paid: "+o.name,date:todayKey(),at:Date.now()};S.ledger[e.id]=e;save("ledger/"+e.id,e)}
+    if(f==="sold"&&o.payPerCopy){const e={id:uid("m"),type:"earned",amount:o.payPerCopy,note:"Book sold: "+o.name,date:todayKey(),at:Date.now()};S.ledger[e.id]=e;save("ledger/"+e.id,e)}
+    S.books[id]=o;save("books/"+id,o);render();break}
+  case"called":{const o=clone(S.books[id]);o.lastCall=todayKey();o.nextCall=addDays(todayKey(),28);S.books[id]=o;save("books/"+id,o);toast("Next call: "+niceDate(o.nextCall));render();break}
+  case"delBook":if(S.armed!==id){S.armed=id;render();break}S.armed=null;delete S.books[id];save("books/"+id,null);render();break;
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.field&&t.dataset.q){const q=clone(S.quests[t.dataset.q]);if(!q)return;q[t.dataset.field]=t.value;saveQ(q);toast("Saved")}
+  if(t.dataset.cdue&&t.dataset.q){const q=clone(S.quests[t.dataset.q]),c=q&&(q.chunks||[]).find(x=>x.id===t.dataset.cdue);if(c){if(t.value)c.due=t.value;else{delete c.due;delete c.time;c.noParse=true}saveQ(q);toast(t.value?"Deadline set":"Deadline cleared")}return}
+  if(t.dataset.sum&&t.dataset.q){const o={};o[t.dataset.sum]=t.value;S.sumDraft[t.dataset.q]=Object.assign({},S.sumDraft[t.dataset.q]||{},o);return}
+  if(t.id==="regMode"){S.rMode=t.value;t.blur();render();return}
+  if(t.dataset.idea){const i=clone(S.ideas[t.dataset.idea]);if(i.id){i.notes=t.value;S.ideas[i.id]=i;save("ideas/"+i.id,i);toast("Saved")}}
+  if(t.dataset.setting){const v=parseFloat(t.value);if(v>=0){const p={};p[t.dataset.setting]=v;saveSettings(p);toast("Saved")}}
+});
+let lpT=null;
+document.addEventListener("pointerdown",e=>{const b=e.target.closest(".icon-pick");if(!b)return;lpT=setTimeout(()=>{b.dataset.longpressed="1";S.iconsOpen=true;render()},450)});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lpT)}));
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".icon-pick"))e.preventDefault()});
+/* ---------- Word export ---------- */
+let zipLib=null;
+function loadZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(zipLib)return zipLib;zipLib=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";sc.onload=()=>ok(window.JSZip);sc.onerror=()=>{zipLib=null;no(new Error("load"))};document.head.appendChild(sc)});return zipLib}
+const xe=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function wp(text,o){o=o||{};const sz=o.size||24,b=o.bold?"<w:b/>":"",col=o.color?`<w:color w:val="${o.color}"/>`:"";
+  const lines=String(text).split("\n");
+  return lines.map(l=>`<w:p><w:pPr><w:spacing w:before="${o.before||0}" w:after="${o.after==null?160:o.after}" w:line="360" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Century Gothic" w:hAnsi="Century Gothic" w:cs="Century Gothic"/>${b}${col}<w:sz w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xe(l)}</w:t></w:r></w:p>`).join("")}
+async function makeDocx(qs){
+  const Z=await loadZip(),z=new Z();
+  let body=qs.length>1?wp("Mavis: finished Quest summaries",{size:40,bold:true,after:120})+wp("Saved "+niceDate(todayKey()),{color:"5B6966",after:360}):"";
+  qs.forEach((q,ix)=>{const t=summaryText(q);
+    body+=wp(t.title,{size:34,bold:true,before:ix?480:0,after:80});
+    body+=wp([t.when?"Finished "+t.when:"",t.outcome].filter(Boolean).join("   ·   "),{color:"5B6966",after:240});
+    [["Decision and why",t.decision],["Key facts",t.facts],["What I did",t.did],["If I pick it up again",t.next]].forEach(([h,v])=>{if(!v)return;body+=wp(h,{size:26,bold:true,before:120,after:80})+wp(v,{after:120})})});
+  z.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file("word/document.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
+  return z.generateAsync({type:"blob"});
+}
+async function exportSummaries(qs){
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){}
+  if(!dl){toast("Saving files isn't available in this view. Try the Claude app.");return}
+  let blob;try{blob=await makeDocx(qs)}catch(e){toast("Couldn't build the Word file. Check your connection.");return}
+  const name=todayKey()+" Archive "+(qs.length===1?qs[0].title.replace(/[\\/:*?"<>|]/g,"").slice(0,60)+" summary":"Quest summaries")+" v1.docx";
+  try{await dl.save({filename:name,data:blob});toast("Pick iCloud Drive › Mavis › Archive.")}catch(e){if(e&&e.code==="declined")return;toast("That didn't save. Try again in a moment.")}
+}
+
+/* ---------- drag to reorder chunks ---------- */
+document.addEventListener("pointerdown",e=>{
+  const g=e.target.closest&&e.target.closest(".grip");if(!g||drag)return;
+  const w=g.closest(".cw");if(!w||!S.field)return;
+  e.preventDefault();
+  const list=[...w.parentNode.children].filter(x=>x.classList.contains("cw"));
+  const rects=list.map(x=>{const r=x.getBoundingClientRect();return{top:r.top+scrollY,h:r.height}});
+  drag={w,list,rects,y0:e.pageY,idx:list.indexOf(w),to:list.indexOf(w),pid:e.pointerId,qid:S.field.qid,g};
+  try{g.setPointerCapture(e.pointerId)}catch(_){}
+  w.classList.add("drag");
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.pid)return;e.preventDefault();
+  const dy=e.pageY-drag.y0,d=drag;
+  d.w.style.transform="translateY("+dy+"px)";
+  const cy=d.rects[d.idx].top+d.rects[d.idx].h/2+dy;
+  let to=0;d.rects.forEach((r,i)=>{if(i!==d.idx&&r.top+r.h/2<cy)to++});
+  d.to=to;
+  let k=0;
+  d.list.forEach((x,i)=>{if(i===d.idx)return;const slot=k<to?k:k+1;k++;x.style.transform="translateY("+(d.rects[slot].top-d.rects[i].top)+"px)"});
+  if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>innerHeight-90)scrollBy(0,12);
+},{passive:false});
+function endDrag(e,cancel){
+  if(!drag||(e&&e.pointerId!==drag.pid))return;
+  const d=drag;drag=null;
+  d.list.forEach(x=>{x.style.transform="";x.classList.remove("drag")});
+  const q=S.quests[d.qid];
+  if(!cancel&&q&&d.to!==d.idx){
+    const ids=d.list.map(x=>x.dataset.cid),moved=ids.splice(d.idx,1)[0];ids.splice(d.to,0,moved);
+    const c=clone(q),byId={};(c.chunks||[]).forEach(x=>byId[x.id]=x);
+    let p=0;c.chunks=c.chunks.map(x=>x.done||!ids.includes(x.id)?x:byId[ids[p++]]);
+    saveQ(c);
+  }
+  render();
+}
+document.addEventListener("pointerup",e=>endDrag(e,false));
+document.addEventListener("pointercancel",e=>endDrag(e,true));
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id&&e.target.id.indexOf("addChunk-")===0){e.preventDefault();const b=document.querySelector('[data-act="addChunk"]');b&&b.click()}});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;
+  const id=e.target.id;
+  if(id==="newQuestName"){e.preventDefault();$('[data-act="saveNewQuest"]').click()}
+  else if(id==="regText"){e.preventDefault();$('[data-act="regAdd"]').click()}
+  else if(id==="oddIn"){e.preventDefault();$('[data-act="oddAdd"]').click()}
+  else if(id.startsWith("ic-")){e.preventDefault();$('[data-act="ideaChunk"][data-id="'+id.slice(3)+'"]').click()}
+  else if(id.startsWith("addChunk-")){e.preventDefault();$('[data-act="addChunk"][data-q="'+id.slice(9)+'"]').click()}
+});
+
+/* ---------- data ---------- */
+function subscribeDay(){
+  if(unsubDay)unsubDay();dayKey=todayKey();
+  unsubDay=db.doc("days/"+dayKey).onSnapshot(s=>{S.day=s.exists?s.data():null;render()},()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(db&&dayKey!==todayKey())subscribeDay();onTick();render()}});
+render();
+(async()=>{
+  try{db=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){db=null}
+  if(!db){S.dbOk=false;render();return}
+  S.dbOk=true;let got={q:false,s:false};
+  const done=()=>{if(got.q&&got.s&&!S.ready){S.ready=true;S.mavis=null;autoParse();render()}};
+  db.collection("quests").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=Object.assign({id:d.id},d.data()));S.quests=o;got.q=true;done();if(S.ready)render()},()=>{});
+  db.doc("settings/main").onSnapshot(s=>{S.settings=s.exists?s.data():null;got.s=true;done();if(S.ready)render()},()=>{});
+  db.collection("ledger").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=Object.assign({id:d.id},d.data()));S.ledger=o;if(S.ready)render()},()=>{});
+  db.doc("lists/routines").onSnapshot(s=>{S.routines=s.exists?s.data():null;if(S.ready)render()},()=>{});
+  db.doc("lists/oddjobs").onSnapshot(s=>{S.odd=s.exists?s.data():null;if(S.ready)render()},()=>{});
+  db.collection("ideas").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=Object.assign({id:d.id},d.data()));S.ideas=o;if(S.ready)render()},()=>{});
+  db.doc("lists/artfield").onSnapshot(s=>{S.art=s.exists?s.data():null;if(S.ready)render()},()=>{});
+  db.collection("books").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=Object.assign({id:d.id},d.data()));S.books=o;if(S.ready)render()},()=>{});
+  subscribeDay();
+})();
+})();
+</script>
+
+</body></html>
