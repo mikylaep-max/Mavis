@@ -202,6 +202,9 @@ ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;f
 @keyframes pop2{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes twinkle{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
 
+.tower i.glow{position:relative;box-shadow:0 0 7px 2px rgba(255,190,30,.9),inset 0 -3px 0 var(--b);animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 4px 1px rgba(255,190,30,.55),inset 0 -3px 0 var(--b)}to{box-shadow:0 0 11px 4px rgba(255,205,60,1),inset 0 -3px 0 var(--b)}}
+
 /* celebration */
 .burst{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:12;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
 .burst .star{font-size:96px;line-height:1;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
@@ -354,7 +357,7 @@ function rWeekCount(r){const w=weekStart();return(r.log||[]).filter(k=>k>=w).len
 function rDidToday(r){return(r.log||[]).includes(todayKey())}
 function rDueToday(r){if(r.mode==="days")return(r.days||[]).includes(new Date().getDay());return rWeekCount(r)<rTarget(r)||rDidToday(r)}
 function rWhen(r){if(r.mode==="days"){const d=r.days||[];if(d.length===7)return"every day";if(d.join()==="1,2,3,4,5")return"Mon to Fri";return d.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>DAYN[x]).join(", ")}return(+r.per===1?"once":+r.per===2?"twice":r.per+" times")+" a week, any day"}
-function chunkDue(c){if(!c.due||c.done)return null;const n=daysTo(c.due);return{n,txt:n<0?"overdue":n===0?"due today":n===1?"due tomorrow":"due "+niceDate(c.due)}}
+function chunkDue(c){if(!c.due||c.done)return null;const n=daysTo(c.due),w=c.dueKind==="target"?"aimed for":"due";return{n,txt:n<0?"overdue":n===0?w+" today":n===1?w+" tomorrow":w+" "+niceDate(c.due)}}
 function parseWhen(text,futureOnly){
   const M={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
   const mon="(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
@@ -379,13 +382,17 @@ function autoParse(){
     if(ch)saveQ(c2);
   });
 }
-function duePill(c){const d=chunkDue(c);if(!d)return"";return` <span class="pill ${d.n<=2?"soon":""}">📅 ${d.txt}${c.time?" "+c.time:""}</span>`}
+function duePill(c){const d=chunkDue(c);if(!d)return"";return` <span class="pill ${d.n<=2?"soon":""}">${c.dueKind==="target"?"🎯":"📅"} ${d.txt}${c.time?" "+c.time:""}</span>`}
 function moneyQuestDoneToday(){const d=S.day;if(!d||!d.done)return false;return d.done.some(x=>{const q=S.quests[x.questId];return q&&q.money})}
 
 /* ---------- timer (kept on this device) ---------- */
 let timer=ls.get("mavis.timer",null), tick=null, wake=null;
 const SESSION=40*60000;
-function startTimer(qid){timer={questId:qid,startedAt:Date.now()};ls.set("mavis.timer",timer);S.onBreak=false;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}say("Right then. Forty minutes on this, and I'll tell you when to stretch your legs.");render()}
+let actx=null;
+function unlockAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!actx)actx=new A();if(actx.state==="suspended")actx.resume()}catch(e){}}
+function ping(){try{unlockAudio();if(!actx)return;const t0=actx.currentTime;[[880,0],[1318.5,.22],[1760,.44]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+1.2);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+1.3)})}catch(e){}}
+document.addEventListener("pointerdown",unlockAudio,{once:true});
+function startTimer(qid){if(timer&&timer.questId!==qid)stopTimer();unlockAudio();timer={questId:qid,startedAt:Date.now()};ls.set("mavis.timer",timer);S.onBreak=false;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}say("Right then. Forty minutes on this, and I'll tell you when to stretch your legs.");render()}
 function stopTimer(){if(!timer)return 0;const mins=Math.max(0,Math.round((Date.now()-timer.startedAt)/60000));const qid=timer.questId;timer=null;ls.set("mavis.timer",null);try{wake&&wake.release()}catch(e){}wake=null;
   if(mins>0){const d=day();d.minutes=(d.minutes||0)+mins;saveDay(d);const q=S.quests[qid];if(q){const c=clone(q);c.minutes=(c.minutes||0)+mins;saveQ(c)}}
   return mins}
@@ -396,7 +403,7 @@ function onTick(){
   const t=$("#ringText"),fg=$("#ringFg");
   if(t)t.textContent=Math.ceil(r/60000)+"m";
   if(fg)fg.style.strokeDashoffset=String(779*(1-r/SESSION));
-  if(r<=0&&!S.onBreak){const mins=stopTimer();S.onBreak=true;S.oddPrompt=true;S.showReward=pickReward();say("That's "+mins+" minutes done. Up you get: movement break, then your treat.");render()}
+  if(r<=0&&!S.onBreak){ping();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}const mins=stopTimer();S.onBreak=true;S.oddPrompt=true;S.showReward=pickReward();say("That's "+mins+" minutes done. Up you get: movement break, then your treat.");render()}
 }
 tick=setInterval(onTick,1000);
 let lastDue=-1;setInterval(()=>{if(!S.ready)return;const n=waitingList().filter(x=>x.due).length*100+overdueList().length;if(n!==lastDue){const first=lastDue<0;lastDue=n;if(!first){S.mavis=null;render()}}},30000);
@@ -690,6 +697,13 @@ function summaryBlock(q){
     <label class="label" for="sn-${q.id}">If I pick it up again (optional)</label><textarea id="sn-${q.id}" data-sum="next" data-q="${q.id}" placeholder="Where to start, who to ask">${esc(m.next||"")}</textarea>
     <div class="row"><button class="btn primary" data-act="sumDone" data-q="${q.id}">💾 Save summary</button>${q.summary?`<button class="btn ghost" data-act="sumCancel" data-q="${q.id}">Cancel</button>`:""}</div></div>`;
 }
+function swapCard(q){
+  return`<section class="card"><h3>Three Quests are already open</h3><p class="small muted">To start 40 minutes on ${esc(q.title)}, park one of these and I'll swap it in.</p><div class="stack" style="gap:10px">${openQs().map(o=>{const c=qcol(o);return`<button class="bar2 raise" data-act="swapIn" data-q="${q.id}" data-id="${o.id}" style="background:${c[0]};color:${c[2]};box-shadow:0 5px 0 ${c[1]};min-height:60px"><span class="bi" aria-hidden="true">${o.icon||"💡"}</span><span class="bt"><b>Park ${esc(o.title)}</b></span></button>`}).join("")}</div><button class="btn ghost" data-act="swapCancel">Not now</button></section>`;
+}
+function qrowMv(q,i,n){
+  const bt=(d,icn,dis)=>`<button class="raise" data-act="qMove" data-id="${q.id}" data-d="${d}" aria-label="${d<0?"Move up":"Move down"}" ${dis?"disabled":""} style="width:44px;height:30px;border:none;border-radius:10px;background:#fff;box-shadow:0 3px 0 var(--edge);display:flex;align-items:center;justify-content:center;opacity:${dis?.3:1}">${ic(icn,20,"#7A5F58",2.4)}</button>`;
+  return`<div class="row" style="flex-wrap:nowrap;gap:8px"><div style="flex:1;min-width:0">${qrow(q)}</div><div style="display:flex;flex-direction:column;gap:6px;flex:none">${bt(-1,"chevU",i===0)}${bt(1,"chevD",i===n-1)}</div></div>`;
+}
 function qrow(q){
   const [dn,tot]=progress(q);
   return`<button class="qrow" data-act="openQuest" data-id="${q.id}"><span class="r-ic" aria-hidden="true">${q.icon||"💡"}</span><span class="t"><b>${esc(q.title)}</b>${waitInfo(q)?`<span class="small muted">⏳ ${esc(waitInfo(q))}</span>`:""}</span><span class="prog">${dn}/${tot}</span></button>`;
@@ -801,6 +815,7 @@ const SV={
  basket:'<path d="M4 9h16l-1.5 10h-13z"/><path d="M8 9l4-5 4 5"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>'
 };
+SV.chevU='<path d="M6 15l6-6 6 6"/>';SV.chevD='<path d="M6 9l6 6 6-6"/>';
 const TABIC={today:"sun",quests:"map",ideas:"bulb",money:"coin",books:"book",more:"compass"};
 function ic(n,s,c,w){return`<svg width="${s||24}" height="${s||24}" viewBox="0 0 24 24" fill="none" stroke="${c||"currentColor"}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SV[n]||""}</svg>`}
 const PLAY=(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M8 5.5c0-.8.9-1.3 1.6-.9l9 5.7c.6.4.6 1.3 0 1.7l-9 5.7c-.7.4-1.6-.1-1.6-.9z"/></svg>`;
@@ -840,7 +855,7 @@ function questRows(){
   const open=openQs().slice(0,3);let h="";
   open.forEach(q=>{
     const c=qcol(q),n=nextChunk(q);let act,lab,icn;
-    if(!n){act=`data-act="finishQuest" data-q="${q.id}"`;lab="Finish "+q.title;icn=ic("flag",26,c[3],2)}
+    if(!n){act=`data-act="focusGo" data-id="${q.id}"`;lab="All chunks done. Add another or finish "+q.title;icn=ic("flag",26,c[3],2)}
     else if(n.appt&&n.due&&daysTo(n.due)>0){act=`data-act="openQuest" data-id="${q.id}"`;lab=n.text;icn=ic("cal",26,c[3],2)}
     else{act=`data-act="playQ" data-q="${q.id}"`;lab="Start 40 minutes on "+q.title;icn=PLAY(24,c[3])}
     h+=`<div class="bar2" style="background:${c[0]};color:${c[2]};box-shadow:0 6px 0 ${c[1]}"><button class="qb" data-act="openQuest" data-id="${q.id}"><span class="bi" aria-hidden="true">${q.icon||"💡"}</span><span class="bt"><b>${esc(q.title)}</b><span>${n?esc(pv(n.waiting?"Waiting: "+(n.waiting.note||n.text):n.text,46)):"All chunks done"}</span></span></button>${q.money?`<span class="coin" aria-label="Earns money">£</span>`:""}<button class="rb raise" style="box-shadow:0 5px 0 ${c[1]}" ${act} aria-label="${esc(lab)}">${icn}</button></div>`;
@@ -881,11 +896,11 @@ function focusSection(){
   h+=`<div class="pot" style="margin-top:6px"><svg class="rg" width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="40 minute timer"><circle cx="130" cy="130" r="124" fill="none" stroke="#F3E1D2" stroke-width="12"/><circle id="ringFg" cx="130" cy="130" r="124" fill="none" stroke="#D97A8E" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 130 130)"/></svg><div class="tp">${ic("pot",140,"#8C3E50",1.2)}</div><div class="tag">${ic("clock",22,"#8C3E50",2.2)}<span id="ringText">${Math.ceil(r/60000)}m</span></div></div>`;
   if(n&&n.waiting){const o=otherOpen(f);h+=`<p class="big-t">${esc(n.waiting.note||n.text)}</p><p class="muted" style="text-align:center">Waiting on someone. I'll remind you ${whenText(n.waiting.until)}.</p><div class="row"><button class="btn good big wide" data-act="waitDone" data-q="${f.id}" data-c="${n.id}">${ic("check",28,"#173A28",2.6)} Reply came</button>${o?`<button class="btn big wide" data-act="focus" data-id="${o.id}">${esc(o.title)}</button>`:""}</div>`}
   else if(n){h+=`<p class="big-t">${esc(n.text)}</p>${chunkDue(n)?`<p style="text-align:center">${duePill(n)}</p>`:""}<div class="row" style="flex-wrap:nowrap"><button class="btn good big" style="flex:2" data-act="chunkDone" data-q="${f.id}" data-c="${n.id}">${ic("check",34,"#173A28",2.6)} Done</button>${on?`<button class="btn big" style="flex:1" data-act="stop" aria-label="Pause">${PAUSE(30,"#7A5F58")}</button>`:`<button class="btn big" style="flex:1;background:${c[0]};box-shadow:0 5px 0 ${c[1]}" data-act="start" data-q="${f.id}" aria-label="Start 40 minutes">${PLAY(30,c[3])}</button>`}</div>`}
-  else h+=`<p class="big-t">All chunks done</p><button class="btn good big" data-act="finishQuest" data-q="${f.id}">${ic("flag",28,"#173A28",2.2)} Finish Quest</button>`;
+  else h+=`<p class="big-t">All chunks done</p><p class="muted" style="text-align:center">Add another chunk, or finish the Quest.</p><div class="addck"><input id="addChunk-${f.id}" placeholder="Add another chunk" aria-label="New chunk"><button class="btn primary" style="flex:none;width:56px" data-act="addChunk" data-q="${f.id}" aria-label="Add chunk">${ic("plus",24,"#FFFFFF",2.6)}</button></div><button class="btn good big" data-act="finishQuest" data-q="${f.id}">${ic("flag",28,"#173A28",2.2)} Finish Quest</button>`;
   if(S.askCrumb)h+=`<section class="card"><label class="label" for="crumbIn">Before you go: what's the next step?</label><textarea id="crumbIn" placeholder="e.g. Section 2, page 3. Log in with work email.">${esc(f.breadcrumb||"")}</textarea><button class="btn primary" data-act="saveCrumb" data-q="${f.id}">Save and stop</button></section>`;
   if(n&&!n.waiting&&S.askWait===n.id)h+=`<section class="card">${waitForm(f.id,n)}</section>`;
   if(f.breadcrumb&&!S.askCrumb)h+=`<div class="block" style="display:flex;gap:10px;align-items:flex-start">${ic("pin",22,"#4E3F8F",2)}<span>${linkify(f.breadcrumb)}</span></div>`;
-  h+=`<div class="rgrid" style="margin-top:auto">${n&&!n.waiting?rlb("waitAsk","Waiting","hour",AMB,`data-c="${n.id}"`):rlb("homeBack","Today","sun",PLAIN)}${rlb("editQ","Start notes","compass",REGC,`data-id="${f.id}"`)}${rlb("fieldOpen","Breadcrumb","pin",PAL.lilac,`data-k="crumb" data-q="${f.id}"`)}${rlb("capOpen","Catch idea","bulb",PAL.butter)}</div>`;
+  h+=`<div class="rgrid" style="margin-top:auto;grid-template-columns:repeat(5,minmax(0,1fr))">${n&&!n.waiting?rlb("waitAsk","Waiting","hour",AMB,`data-c="${n.id}"`):rlb("homeBack","Today","sun",PLAIN)}${rlb("editQ","Start notes","compass",REGC,`data-id="${f.id}"`)}${rlb("fieldOpen","Breadcrumb","pin",PAL.lilac,`data-k="crumb" data-q="${f.id}"`)}${rlb("capOpen","Catch idea","bulb",PAL.butter)}${rlb("panel","Odd jobs","hammer",ODDC,`data-p="odd"`)}</div>`;
   if(S.showReward)h+=rewardCard(S.showReward);
   return h;
 }
@@ -913,22 +928,23 @@ function viewQuests(){
   h+=`</div>`;
   const t=(k,lab,icn,col,list)=>`<button class="tile4 raise ${S.qSec[k]?"on":""}" data-act="qSec" data-k="${k}" aria-expanded="${!!S.qSec[k]}"><span class="tt">${ic(icn,36,col,1.8)}<b>${list.length}</b></span><span style="font-size:16px;font-weight:700">${lab}</span></button>`;
   h+=`<div class="tiles4">${t("parked","Parked","park","#4E3F8F",parked)}${t("waiting","Waiting","hour","#7A5A12",waiting)}${t("hold","Back burner","burner","#6B4A2A",hold)}${t("done","Finished","flag","#2F6B4C",done)}</div>`;
-  [["parked","Parked",parked],["waiting","Waiting on someone",waiting],["hold","Back burner",hold],["done","Finished",done]].forEach(([k,lab,l])=>{if(S.qSec[k])h+=`<div class="stack"><p class="label">${lab}</p>${l.map(qrow).join("")||'<p class="small muted">Nothing here.</p>'}</div>`});
+  [["parked","Parked",parked],["waiting","Waiting on someone",waiting],["hold","Back burner",hold],["done","Finished",done]].forEach(([k,lab,l])=>{if(S.qSec[k])h+=`<div class="stack"><p class="label">${lab}</p>${l.map((x,i)=>(k==="parked"||k==="hold")?qrowMv(x,i,l.length):qrow(x)).join("")||'<p class="small muted">Nothing here.</p>'}</div>`});
   h+=regularsManage();
   return h;
 }
 function questHome(q){
   const [dn,tot]=progress(q),st=q.status||"parked",c=qcol(q),todo=(q.chunks||[]).filter(x=>!x.done);
   let h=`<div class="qhead"><button class="back" data-act="questBack" aria-label="Back to Quests" style="align-self:flex-start">${ic("back",24,"#7A5F58",2.2)}</button><button class="bigq raise" data-act="playQ" data-q="${q.id}" aria-label="Start 40 minutes on ${esc(q.title)}" style="background:${c[0]};box-shadow:0 8px 0 ${c[1]},inset 0 4px 0 rgba(255,255,255,.7)"><span aria-hidden="true">${q.icon||"💡"}</span><span class="pl" style="background:${c[3]};box-shadow:0 4px 0 ${c[2]}">${PLAY(22,"#FFFFFF")}</span></button><div class="stack" style="gap:6px;min-width:0"><button data-act="fieldOpen" data-k="name" data-q="${q.id}" style="border:none;background:transparent;padding:0;text-align:left;font:inherit" aria-label="Change name or icon"><h1 style="font-size:26px;overflow-wrap:anywhere">${esc(q.title)}</h1></button><span class="prog" style="color:var(--muted)">${dn} of ${tot} done${q.minutes?" · "+q.minutes+" min":""}</span><span class="row" style="gap:6px">${q.fun?`<span class="pill fun" aria-label="Fun">${ic("smile",16,"#2F6B4C",2.2)}</span>`:""}${q.hard?`<span class="pill hard" aria-label="Challenging">${ic("hill",16,"#8C3E50",2.2)}</span>`:""}${q.money?`<span class="coin" aria-label="Earns money">£</span>`:""}</span></div></div>`;
+  if(S.swapFor===q.id&&st!=="open")h+=swapCard(q);
   if(st==="done")h+=summaryBlock(q);
   if(waitInfo(q))h+=`<div class="bar2 amberbar" style="min-height:56px">${ic("hour",28,"#7A5A12",1.9)}<span class="bt"><span>${esc(waitInfo(q))}</span></span></div>`;
   h+=`<button class="crumbbar raise" data-act="fieldOpen" data-k="crumb" data-q="${q.id}" style="background:#E0D8F6;color:#33296B;box-shadow:0 5px 0 #BFB2E6" aria-label="Edit breadcrumb">${ic("pin",30,"#4E3F8F",1.9)}<span style="font-size:16px;font-weight:600;line-height:1.35;white-space:pre-line;overflow-wrap:anywhere">${q.breadcrumb?esc(q.breadcrumb):"Where did you get to? Tap to leave a breadcrumb."}</span></button>`;
   h+=`<div class="stack" style="gap:10px" role="list" aria-label="Chunks to do">${todo.map((ch,i)=>chunkRow(q,ch,i)).join("")||`<p class="muted">No chunks to do. What's the next small step?</p>`}<div class="addck"><input id="addChunk-${q.id}" placeholder="Add a chunk, e.g. Phone John 4 Nov 11am" aria-label="New chunk"><button class="btn primary" style="flex:none;width:56px" data-act="addChunk" data-q="${q.id}" aria-label="Add chunk">${ic("plus",24,"#FFFFFF",2.6)}</button></div></div>`;
   const dc=q.date?AMB:PLAIN,wc=q.waiting?AMB:PLAIN;
-  h+=`<div class="rgrid" style="margin-top:8px">${rlb("fieldOpen","Start notes","compass",REGC,`data-k="start" data-q="${q.id}"`)}${rlb("fieldOpen",q.date?niceDate(q.date).replace(/^\S+ /,""):"Date",q.dateKind==="target"?"target":"cal",dc,`data-k="date" data-q="${q.id}"`)}${rlb("fieldOpen","Waiting","hour",wc,`data-k="wait" data-q="${q.id}"`)}${rlb("qMore","Park, finish","dots",PAL.lilac,`aria-expanded="${!!S.qMore}"`)}</div>`;
+  h+=`<div class="rgrid" style="margin-top:8px;grid-template-columns:repeat(5,minmax(0,1fr))">${rlb("fieldOpen","Start notes","compass",REGC,`data-k="start" data-q="${q.id}"`)}${rlb("fieldOpen",q.date?niceDate(q.date).replace(/^\S+ /,""):"Date",q.dateKind==="target"?"target":"cal",dc,`data-k="date" data-q="${q.id}"`)}${rlb("fieldOpen","Waiting","hour",wc,`data-k="wait" data-q="${q.id}"`)}${rlb("qMore","Park, finish","dots",PAL.lilac,`aria-expanded="${!!S.qMore}"`)}${rlb("panel","Odd jobs","hammer",ODDC,`data-p="odd"`)}</div>`;
   if(S.qMore){
     const fb=(f,lab,inner,cc)=>{const on=!!q[f];return`<button data-act="flag" data-f="${f}" data-q="${q.id}" aria-pressed="${on}" aria-label="${lab}" title="${lab}" class="raise" style="width:64px;height:64px;border:none;border-radius:22px;display:flex;align-items:center;justify-content:center;background:${on?cc[0]:"#FFFFFF"};box-shadow:0 5px 0 ${on?cc[1]:"#F0DCCB"};opacity:${on?1:.75}">${inner}</button>`};
-    h+=`<section class="card"><p class="label">Kind of Quest</p><div class="row" style="justify-content:center;gap:14px">${fb("hard","Challenging",ic("hill",28,"#8C3E50",1.9),PAL.rose)}${fb("fun","Fun",ic("smile",28,"#2F6B4C",1.9),PAL.mint)}${fb("money","Earns money",'<b style="font-size:26px;color:#6B4E0C">£</b>',PAL.butter)}</div>
+    h+=`<section class="card" id="moreOpts" style="scroll-margin-bottom:104px"><p class="label">Kind of Quest</p><div class="row" style="justify-content:center;gap:14px">${fb("hard","Challenging",ic("hill",28,"#8C3E50",1.9),PAL.rose)}${fb("fun","Fun",ic("smile",28,"#2F6B4C",1.9),PAL.mint)}${fb("money","Earns money",'<b style="font-size:26px;color:#6B4E0C">£</b>',PAL.butter)}</div>
      <div class="rgrid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${st!=="open"?rlb("status","Open","sun",PAL.rose,`data-s="open" data-q="${q.id}"`):rlb("status","Park","park",PAL.lilac,`data-s="parked" data-q="${q.id}"`)}${rlb("status","Burner","burner",ODDC,`data-s="hold" data-q="${q.id}"`)}${rlb("status","Finish","flag",PAL.mint,`data-s="done" data-q="${q.id}"`)}${rlb("fieldOpen","Merge","merge",REGC,`data-k="merge" data-q="${q.id}"`)}${rlb("delQuest",S.armed===q.id?"Sure?":"Delete","trash",["#FFFFFF","#F0DCCB","#3F2A26","#9A4B3E"],`data-q="${q.id}"`)}</div></section>`;
   }
   return h;
@@ -936,7 +952,7 @@ function questHome(q){
 function chunkRow(q,c,i){
   if(c.done)return"";
   const open=S.tools===c.id;
-  return`<div role="listitem"><div class="ck"><button class="ct" data-act="tools" data-c="${c.id}" aria-expanded="${open}">${esc(c.text)}${duePill(c)}${c.waiting?`<br><span class="small muted">Waiting · I'll ask ${whenText(c.waiting.until)}</span>`:""}</button><button class="tick" data-act="tickChunk" data-q="${q.id}" data-c="${c.id}" aria-label="Mark done: ${esc(c.text)}"></button></div>${open?`<div class="ctools"><button class="btn" data-act="feel" data-q="${q.id}" data-c="${c.id}">${FEEL[c.feel||"meh"][0]} ${FEEL[c.feel||"meh"][1]}</button>${i>0?`<button class="btn" data-act="up" data-q="${q.id}" data-c="${c.id}">Move up</button>`:""}<label class="small" for="due-${c.id}">Deadline</label><input type="date" id="due-${c.id}" data-cdue="${c.id}" data-q="${q.id}" value="${esc(c.due||"")}">${c.due?`<button class="btn ghost" data-act="dueClear" data-q="${q.id}" data-c="${c.id}">Clear date</button><button class="btn ${c.appt?"good":""}" data-act="apptToggle" data-q="${q.id}" data-c="${c.id}">${c.appt?"Quest hidden until the day before":"Hide Quest until the day before"}</button>`:""}${c.waiting?`<button class="btn good" data-act="waitDone" data-q="${q.id}" data-c="${c.id}">It came through</button>`:`<button class="btn" data-act="waitAsk" data-c="${c.id}">Waiting on someone</button>`}<button class="btn ghost" data-act="delChunk" data-q="${q.id}" data-c="${c.id}">${S.armed===c.id?"Tap again to delete":"Delete"}</button></div>`:""}${S.askWait===c.id&&!c.waiting?`<section class="card" style="margin-top:10px">${waitForm(q.id,c)}</section>`:""}</div>`;
+  return`<div role="listitem"><div class="ck"><button class="ct" data-act="tools" data-c="${c.id}" aria-expanded="${open}">${esc(c.text)}${duePill(c)}${c.waiting?`<br><span class="small muted">Waiting · I'll ask ${whenText(c.waiting.until)}</span>`:""}</button><button class="icon-btn" data-act="tools" data-c="${c.id}" aria-label="Set a deadline or target date" style="opacity:${c.due?1:.55}">${ic("cal",22,"#7A5F58",2)}</button><button class="tick" data-act="tickChunk" data-q="${q.id}" data-c="${c.id}" aria-label="Mark done: ${esc(c.text)}"></button></div>${open?`<div class="ctools"><button class="btn" data-act="feel" data-q="${q.id}" data-c="${c.id}">${FEEL[c.feel||"meh"][0]} ${FEEL[c.feel||"meh"][1]}</button>${i>0?`<button class="btn" data-act="up" data-q="${q.id}" data-c="${c.id}">Move up</button>`:""}<label class="small" for="due-${c.id}">Deadline or target</label><input type="date" id="due-${c.id}" data-cdue="${c.id}" data-q="${q.id}" value="${esc(c.due||"")}">${c.due?`<button class="btn ${c.dueKind==="target"?"":"good"}" data-act="dueKind" data-q="${q.id}" data-c="${c.id}">${c.dueKind==="target"?"🎯 Target. Tap for deadline":"📅 Deadline. Tap for target"}</button><button class="btn ghost" data-act="dueClear" data-q="${q.id}" data-c="${c.id}">Clear date</button><button class="btn ${c.appt?"good":""}" data-act="apptToggle" data-q="${q.id}" data-c="${c.id}">${c.appt?"Quest hidden until the day before":"Hide Quest until the day before"}</button>`:""}${c.waiting?`<button class="btn good" data-act="waitDone" data-q="${q.id}" data-c="${c.id}">It came through</button>`:`<button class="btn" data-act="waitAsk" data-c="${c.id}">Waiting on someone</button>`}<button class="btn ghost" data-act="delChunk" data-q="${q.id}" data-c="${c.id}">${S.armed===c.id?"Tap again to delete":"Delete"}</button></div>`:""}${S.askWait===c.id&&!c.waiting?`<section class="card" style="margin-top:10px">${waitForm(q.id,c)}</section>`:""}</div>`;
 }
 
 /* ---------- Ideas ---------- */
@@ -949,7 +965,7 @@ function viewIdeas(){
    <div class="row" style="flex-wrap:nowrap">${db_("__ideas","Save as ideas","bulb")}${db_("__odd","Save as odd jobs","hammer")}${db_("__quest","Save as chunks for a Quest or idea","map")}<button data-act="dumpGo" aria-label="Save" class="raise" style="flex:1.3;height:54px;border:none;border-radius:18px;background:#9BD3B0;box-shadow:0 4px 0 #6FB18A;display:flex;align-items:center;justify-content:center">${ic("check",28,"#173A28",2.6)}</button></div>
    ${m==="__quest"?`<label class="label" for="dumpTo" style="color:#4F3A06">Which one?</label><select id="dumpTo">${qs.map(q=>`<option value="${q.id}">${q.icon||"💡"} ${esc(q.title)}</option>`).join("")}${list.map(i=>`<option value="idea:${i.id}">Idea: ${esc(i.text.slice(0,40))}</option>`).join("")}</select>`:""}</section><div class="stack">`;
   h+=list.map(i=>{const o=S.ideaOpen===i.id,nc=(i.chunks||[]).length;
-    return`<div class="card" style="padding:10px 10px 10px 16px;gap:10px"><div class="row" style="flex-wrap:nowrap"><button data-act="ideaOpen" data-id="${i.id}" aria-expanded="${o}" style="flex:1;min-width:0;border:none;background:transparent;padding:6px 0;text-align:left;font:inherit;font-size:17px;font-weight:700;overflow-wrap:anywhere">${esc(i.text)}${i.notes||nc?`<br><span class="small muted">${[i.notes?"Has notes":"",nc?nc+" chunk"+(nc===1?"":"s"):""].filter(Boolean).join(" · ")}</span>`:""}</button><button class="rb raise" style="width:48px;height:48px;background:var(--rose);box-shadow:0 4px 0 var(--rose-e)" data-act="ideaQuest" data-id="${i.id}" aria-label="Make it a Quest">${ic("map",22,"#8C3E50")}</button></div>${o?`<label class="label" for="in-${i.id}">Research and notes</label><textarea id="in-${i.id}" data-idea="${i.id}" placeholder="Links, prices, who to ask, what you found">${esc(i.notes||"")}</textarea><span class="label">Chunks for later</span><div>${(i.chunks||[]).map(c=>`<div class="chunk ${c.done?"is-done":""}"><button class="icon-btn" data-act="ideaTick" data-id="${i.id}" data-c="${c.id}" aria-label="${c.done?"Mark not done":"Mark done"}">${c.done?"✅":"⬜"}</button><div class="ct">${esc(c.text)}</div><div class="tools"><button class="icon-btn" data-act="ideaDelChunk" data-id="${i.id}" data-c="${c.id}" aria-label="Delete chunk">${S.armed===c.id?"🗑️?":"✖️"}</button></div></div>`).join("")}</div><div class="row" style="flex-wrap:nowrap"><input id="ic-${i.id}" placeholder="Add a chunk for this idea" aria-label="New chunk for this idea"><button class="btn" data-act="ideaChunk" data-id="${i.id}">Add</button></div><button class="btn ghost" data-act="delIdea" data-id="${i.id}">${S.armed===i.id?"Tap again to delete":"Delete idea"}</button>`:""}</div>`}).join("")||`<p class="muted">No ideas saved yet.</p>`;
+    return`<div class="card" style="padding:10px 10px 10px 16px;gap:10px"><div class="row" style="flex-wrap:nowrap"><button data-act="ideaOpen" data-id="${i.id}" aria-expanded="${o}" style="flex:1;min-width:0;border:none;background:transparent;padding:6px 0;text-align:left;font:inherit;font-size:17px;font-weight:700;overflow-wrap:anywhere">${esc(i.text)}${i.notes||nc?`<br><span class="small muted">${[i.notes?"Has notes":"",nc?nc+" chunk"+(nc===1?"":"s"):""].filter(Boolean).join(" · ")}</span>`:""}</button><button class="rb raise" style="width:48px;height:48px;background:var(--rose);box-shadow:0 4px 0 var(--rose-e)" data-act="ideaQuest" data-id="${i.id}" aria-label="Make it a Quest">${ic("map",22,"#8C3E50")}</button></div>${o?`<label class="label" for="in-${i.id}">Research and notes</label><textarea id="in-${i.id}" data-idea="${i.id}" placeholder="Links, prices, who to ask, what you found">${esc(i.notes||"")}</textarea><span class="label">Chunks for later</span><div>${(i.chunks||[]).map(c=>`<div class="chunk ${c.done?"is-done":""}"><button class="icon-btn" data-act="ideaTick" data-id="${i.id}" data-c="${c.id}" aria-label="${c.done?"Mark not done":"Mark done"}">${c.done?"✅":"⬜"}</button><div class="ct">${esc(c.text)}</div><div class="tools"><button class="icon-btn" data-act="ideaDelChunk" data-id="${i.id}" data-c="${c.id}" aria-label="Delete chunk">${S.armed===c.id?"🗑️?":"✖️"}</button></div></div>`).join("")}</div><div class="row" style="flex-wrap:nowrap"><input id="ic-${i.id}" placeholder="Add a chunk for this idea" aria-label="New chunk for this idea"><button class="btn" data-act="ideaChunk" data-id="${i.id}">Add</button></div>${list.length>1?`<div class="row" style="flex-wrap:nowrap"><select id="im-${i.id}" aria-label="Merge into another idea">${list.filter(x=>x.id!==i.id).map(x=>`<option value="${x.id}">${esc(x.text.slice(0,40))}</option>`).join("")}</select><button class="btn" data-act="ideaMerge" data-id="${i.id}">${ic("merge",22,"#2C5A7C",2)} Merge</button></div>`:""}<button class="btn ghost" data-act="delIdea" data-id="${i.id}">${S.armed===i.id?"Tap again to delete":"Delete idea"}</button>`:""}</div>`}).join("")||`<p class="muted">No ideas saved yet.</p>`;
   return h+`</div>`;
 }
 
@@ -962,7 +978,7 @@ function weekBlocks(){
     else if(x.kind==="reg"||x.kind==="fixed"||R.includes(x.text))c=REGC;
     else if(x.questId)c=PAL.rose;
     else c=ODDC;
-    out.push(c)})});
+    out.push({c,t:k===tk})})});
   return out;
 }
 function loadWeek(){
@@ -981,7 +997,7 @@ function viewMoney(){
    <div class="gauge"><div class="tube" role="img" aria-label="Start-up pot: ${gbp(pot)} left of ${gbp(s.startupPot)}"><i style="height:${potPct}%;background:#C7BCF0"></i></div><b>${gbp(Math.round(pot))}</b><span>Start-up pot</span></div>
    <div class="gauge"><div class="tube" role="img" aria-label="${gbp(mon.received)} in the bank this month and ${gbp(mon.earned)} earned, goal ${gbp(s.incomeGoal)}"><i style="height:${earnPct}%;background:#CDEBD6"></i><i style="height:${incPct}%;background:#6FB18A"></i></div><b>${gbp(Math.round(mon.received))}</b><span>In the bank<br>${gbp(Math.round(mon.earned))} earned</span></div>
    <div class="gauge"><div class="tube" role="img" aria-label="Gifts this month: ${gbp(mon.gift)}"><i style="height:${giftPct}%;background:#F2B6C2"></i></div><b>${gbp(mon.gift)}</b><span>Gifts</span></div>
-   <div class="gauge"><div class="towers" role="img" aria-label="${B.length} chunk${B.length===1?"":"s"} done this week">${T.map(t=>`<div class="tower" style="width:${tw}px">${t.map(c=>`<i style="background:${c[0]};box-shadow:inset 0 -3px 0 ${c[1]}"></i>`).join("")}</div>`).join("")}</div><b>${B.length}</b><span>Chunks this week</span></div>
+   <div class="gauge"><div class="towers" role="img" aria-label="${B.length} action${B.length===1?"":"s"} done this week, ${B.filter(x=>x.t).length} today, glowing">${T.map(t=>`<div class="tower" style="width:${tw}px">${t.map(x=>x.t?`<i class="glow" style="background:${x.c[0]};--b:${x.c[1]}"></i>`:`<i style="background:${x.c[0]};box-shadow:inset 0 -3px 0 ${x.c[1]}"></i>`).join("")}</div>`).join("")}</div><b>${B.length}</b><span>Chunks this week<br>${B.filter(x=>x.t).length} today</span></div>
   </div><div class="row small"><span class="pill money">${mon.sackN} money sack${mon.sackN===1?"":"s"}${mon.sack?" · "+gbp(mon.sack)+" someday":""}</span><span class="pill">${mon.bongN} pipe dream${mon.bongN===1?"":"s"}</span></div></section>`;
   const mb=(t,lab,icn,c)=>`<button class="raise" data-act="moneyIn" data-t="${t}" style="background:${c[0]};box-shadow:0 6px 0 ${c[1]};color:${c[2]}">${ic(icn,28,c[3],2.1)}${lab}</button>`;
   h+=`<div class="mbtns">${mb("received","In","down",PAL.mint)}${mb("expense","Out","up",PAL.peach)}${mb("gift","Gift","gift",PAL.rose)}${mb("sack","Sack","sack",PAL.butter)}</div>`;
@@ -1082,8 +1098,15 @@ document.addEventListener("click",e=>{
   switch(a){
   case"panel":S.panel=b.dataset.p;S.oddPrompt=false;render();break;
   case"panelClose":S.panel=null;render();break;
-  case"playQ":{const q=S.quests[qid];if(!q)break;if(q.status!=="open"){if(openQs().length>=3){toast("Three Quests are already open. Park one first.");break}const c=clone(q);c.status="open";c.order=Date.now();delete c.waiting;delete c.prevStatus;saveQ(c)}saveSettings({focusId:qid});S.todayFocus=true;S.openQ=null;S.field=null;S.panel=null;S.onBreak=false;S.tab="today";ls.set("mavis.tab","today");if(!timer)startTimer(qid);else render();window.scrollTo(0,0);break}
-  case"qMore":S.qMore=!S.qMore;render();break;
+  case"playQ":{const q=S.quests[qid];if(!q)break;if(q.status!=="open"){if(openQs().length>=3){S.swapFor=qid;S.tab="quests";S.openQ=qid;S.field=null;S.panel=null;ls.set("mavis.tab","quests");render();window.scrollTo(0,0);break}const c=clone(q);c.status="open";c.order=Date.now();delete c.waiting;delete c.prevStatus;saveQ(c)}saveSettings({focusId:qid});S.todayFocus=true;S.openQ=null;S.field=null;S.panel=null;S.onBreak=false;S.tab="today";ls.set("mavis.tab","today");if(!timer||timer.questId!==qid)startTimer(qid);else render();window.scrollTo(0,0);break}
+  case"qMore":S.qMore=!S.qMore;render();if(S.qMore)setTimeout(()=>{const x=$("#moreOpts");x&&x.scrollIntoView({block:"end",behavior:"smooth"})},60);break;
+  case"swapIn":{const inn=clone(S.quests[qid]),out=clone(S.quests[id]);if(!inn.id||!out.id)break;out.status="parked";out.order=Date.now();inn.status="open";inn.order=Date.now();delete inn.waiting;delete inn.prevStatus;saveQ(out);saveQ(inn);saveSettings({focusId:inn.id});S.swapFor=null;S.todayFocus=true;S.openQ=null;S.field=null;S.panel=null;S.onBreak=false;S.tab="today";ls.set("mavis.tab","today");toast(out.title+" parked. "+inn.title+" is open.");startTimer(inn.id);window.scrollTo(0,0);break}
+  case"swapCancel":S.swapFor=null;render();break;
+  case"qMove":{const q=S.quests[id];if(!q)break;const st=q.status||"parked",list=questsBy(st).filter(x=>st!=="parked"||!isWaiting(x)),i=list.findIndex(x=>x.id===id),j=i+(+b.dataset.d);if(i<0||j<0||j>=list.length)break;const ids=list.map(x=>x.id);ids.splice(j,0,ids.splice(i,1)[0]);ids.forEach((x,k)=>{if((S.quests[x].order||0)!==k+1){const c=clone(S.quests[x]);c.order=k+1;saveQ(c)}});render();break}
+  case"dueKind":{const q=clone(S.quests[qid]),c=(q.chunks||[]).find(x=>x.id===cid);if(c){c.dueKind=c.dueKind==="target"?"deadline":"target";saveQ(q);toast(c.dueKind==="target"?"Now a target: aim for it.":"Now a deadline: must be done by then.");render()}break}
+  case"ideaMerge":{const sel=$("#im-"+id),to=sel&&sel.value,src=S.ideas[id],t=to&&S.ideas[to]?clone(S.ideas[to]):null;if(!src||!t||!t.id){toast("Choose an idea to merge into.");break}
+    const bits=[];if(src.text&&src.text!==t.text)bits.push(src.text);if(src.notes)bits.push(src.notes);if(bits.length)t.notes=((t.notes||"")+"\n\nMerged in:\n"+bits.join("\n")).trim();
+    t.chunks=(t.chunks||[]).concat(clone(src.chunks||[]));S.ideas[to]=t;save("ideas/"+to,t);delete S.ideas[id];save("ideas/"+id,null);S.ideaOpen=to;toast("Merged. The two ideas are now one.");render();break}
   case"dumpMode":{const t=$("#dump");if(t)S.dumpText=t.value;S.dumpMode=b.dataset.m;render();break}
   case"ideaOpen":S.ideaOpen=S.ideaOpen===id?null:id;render();break;
   case"addShopToggle":S.addShop=!S.addShop;render();break;
@@ -1105,7 +1128,7 @@ document.addEventListener("click",e=>{
   case"artPayGo":S.newType="received";S.artPay=true;S.tab="money";ls.set("mavis.tab","money");S.mavis=null;render();window.scrollTo(0,0);setTimeout(()=>{const c=$("#addMoneyCard");c&&c.scrollIntoView({block:"start"});const x=$("#mAmt");x&&x.focus()},80);break;
   case"apptToggle":{const q=clone(S.quests[qid]),c=(q.chunks||[]).find(x=>x.id===cid);if(c){c.appt=!c.appt;saveQ(q);render()}break}
   case"openQuest":S.tab="quests";ls.set("mavis.tab","quests");S.panel=null;S.qMore=false;S.tools=null;S.openQ=id;S.field=null;S.mavisLocked=false;render();window.scrollTo(0,0);break;
-  case"questBack":S.openQ=null;S.field=null;render();window.scrollTo(0,0);break;
+  case"questBack":S.openQ=null;S.field=null;S.swapFor=null;render();window.scrollTo(0,0);break;
   case"qSec":S.qSec[b.dataset.k]=!S.qSec[b.dataset.k];render();break;
   case"newQuest":S.newQ=true;S.newIcon="";S.newName="";render();window.scrollTo(0,0);break;
   case"newCancel":S.newQ=false;render();break;
